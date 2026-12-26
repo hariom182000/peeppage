@@ -1,0 +1,18 @@
+.companion { display: flex; flex-direction: column; gap: 1.25rem; }
+.companion p, .companion h3 { margin: 0; }
+.companion h3 { font-size: 1.125rem; }
+.companion p { font-size: .875rem; line-height: 1.65; }
+.companion button { min-height: 2.5rem; padding: 0 .875rem; border: 1px solid var(--border); border-radius: 999px; background: var(--card); font-size: .75rem; font-weight: 700; cursor: pointer; transition: background-color .15s, border-color .15s; }
+.companion button:hover:not(:disabled) { background: var(--muted); border-color: var(--input); }
+.companion button:disabled { cursor: default; opacity: .5; }
+.companion button.companion-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.companion-toggles { display: flex; gap: .5rem; }
+.companion-toggles button { flex: 1; padding: 0 .5rem; white-space: nowrap; }
+.companion button[aria-pressed='true'] { background: var(--secondary); border-color: var(--tertiary); }
+.companion-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.companion-assist { display: flex; flex-direction: column; gap: .75rem; }
+.companion-empty { padding: 1.25rem; border: 1px dashed var(--input); border-radius: var(--radius); color: var(--muted-foreground); text-align: center; }
+.companion-card { display: flex; flex-direction: column; gap: .5rem; padding: 1rem 1rem 1rem 1.125rem; border-left: 3px solid var(--tertiary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--background); overflow-wrap: anywhere; animation: rise .3s ease both; }
+.companion-checkin { order: -1; gap: .75rem; padding: 1.25rem; border-left-color: var(--primary); background: var(--secondary); }
+.companion .companion-note { color: var(--muted-foreground); font-size: .8rem; }
+.companion .companion-error, .companion .companion-recording { color: var(--destructive-text); font-size: .8rem; }

@@ -1,0 +1,69 @@
+/* Reading glasses: duotone inks, placement, drift, and fly-in with parallax on scroll. */
+.specs { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 22px 16px rgba(46, 26, 12, .24)); }
+.specs-terracotta { --light: #f0a27c; --mid: #c65d3b; --dark: #6e2a15; }
+.specs-gold { --light: #fbeab0; --mid: #c9a24a; --dark: #6f4f18; }
+.specs-ink { --light: #8a817a; --mid: #3d3531; --dark: #1b1513; }
+.specs-rose { --light: #f6c2b4; --mid: #d98173; --dark: #83362f; }
+.specs-light { stop-color: var(--light); }
+.specs-mid { stop-color: var(--mid); }
+.specs-dark { stop-color: var(--dark); }
+.specs-stroke { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.specs-edge { stroke: var(--dark); }
+.specs-line { stroke: var(--dark); stroke-width: 1.1; opacity: .38; }
+.specs-rim { stroke: var(--light); opacity: .9; }
+.specs-glass { fill: var(--mid); fill-opacity: .16; }
+.specs-guilloche { fill: none; stroke: var(--mid); stroke-width: .7; opacity: .42; }
+.specs-words { stroke: var(--dark); stroke-width: 7; stroke-linecap: round; fill: none; opacity: .3; }
+.specs-glint { fill: #fff; opacity: .38; }
+.specs-hinge { stroke: var(--dark); stroke-width: 2; }
+.specs-rivet { fill: var(--light); stroke: var(--dark); }
+
+/* A section that hosts glasses. `clip`, not `hidden`, so scroll timelines still follow the page. */
+.scene { position: relative; overflow: clip; }
+.scene > .wrap { position: relative; z-index: 1; }
+.floaters { position: absolute; inset: 0; pointer-events: none; }
+.floater { position: absolute; width: var(--w); }
+.floater-drift { display: block; animation: drift 7s ease-in-out infinite alternate; }
+.floater .specs { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(var(--rz, 0deg)); }
+
+/* Phones and tablets: only the glasses that fit in the space above and below a section's words. */
+.floater { --w: 7.5rem; }
+.at-hero-1 { left: -1.5rem; top: .25rem; --rz: -18deg; --ry: 24deg; --from: -14rem; }
+.at-hero-3 { right: -1.5rem; top: .75rem; --rz: 22deg; --ry: -28deg; --rx: 18deg; --from: 14rem; }
+.at-hero-2, .at-hero-4, .at-left-low { display: none; }
+.at-left-high { left: -2.5rem; top: .5rem; --rz: -26deg; --ry: 30deg; --from: -16rem; }
+.at-right-high { right: -2.5rem; top: .75rem; --rz: 19deg; --ry: -34deg; --rx: 14deg; --from: 16rem; }
+.at-right-low { right: -2.5rem; bottom: -.5rem; --rz: -14deg; --ry: -20deg; --rx: 28deg; --from: 16rem; }
+.at-left-mid { left: -3rem; top: .25rem; --rz: 16deg; --ry: 32deg; --from: -16rem; }
+.at-right-mid { right: -3rem; bottom: .25rem; --rz: -21deg; --ry: -26deg; --from: 16rem; }
+
+/* Wide screens: big, cut off by the edges, at different depths. */
+@media (min-width: 75rem) {
+  .floater { display: block; }
+  .at-hero-1 { --w: 16rem; left: -3.5rem; top: .25rem; }
+  .at-hero-2 { display: block; --w: 9rem; left: 45%; top: 1.25rem; --rz: 12deg; --ry: -30deg; --rx: 20deg; --from: 6rem; opacity: .9; }
+  .at-hero-3 { --w: 13rem; right: -3rem; top: 2rem; }
+  .at-hero-4 { display: block; --w: 17rem; right: -3.5rem; bottom: 2.5rem; --rz: -24deg; --ry: -22deg; --from: 16rem; }
+  .at-left-high { --w: 19rem; left: -5rem; top: 4rem; }
+  .at-right-high { --w: 16rem; right: -3.5rem; top: 6rem; }
+  .at-left-low { display: block; --w: 11rem; left: -2rem; top: 58%; --rz: 28deg; --ry: -18deg; --rx: 30deg; --from: -14rem; }
+  .at-right-low { --w: 18rem; right: -5rem; bottom: 1rem; }
+  .at-left-mid { --w: 18rem; left: -2rem; top: 2rem; }
+  .at-right-mid { --w: 18rem; right: -2rem; bottom: 1rem; }
+}
+
+@keyframes drift { from { translate: 0 -.55rem; rotate: -4deg; } to { translate: 0 .8rem; rotate: 5deg; } }
+/* Fly in from the side while the section arrives, then keep sliding past it. */
+@supports (animation-timeline: view()) {
+  .floater { animation: fly linear both; animation-timeline: view(); animation-range: entry -20% exit 100%; }
+  /* The hero is on screen at load, so its glasses fly in once and only then parallax on the way out. */
+  [class*='at-hero'] { animation: arrive 1.2s cubic-bezier(.2, .8, .2, 1) backwards, leave linear forwards; animation-timeline: auto, view(); animation-range: normal, exit 0% exit 100%; }
+}
+@keyframes fly {
+  0% { transform: translate(var(--from), 8rem) rotate(40deg); opacity: 0; }
+  35% { transform: translate(0, 2rem) rotate(0deg); opacity: 1; }
+  100% { transform: translate(0, -7rem) rotate(-10deg); }
+}
+@keyframes arrive { from { transform: translate(var(--from), -4rem) rotate(-50deg); opacity: 0; } }
+@keyframes leave { to { transform: translateY(-9rem) rotate(14deg); } }
+[data-theme='dark'] .specs-ink { --light: #cfc4ba; --mid: #80756d; --dark: #3a322d; }

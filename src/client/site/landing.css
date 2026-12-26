@@ -1,0 +1,64 @@
+/* Public home: hero, how it works and the closing call. */
+.hero { background: radial-gradient(circle at 85% 30%, var(--secondary), transparent 55%); }
+.hero-grid { display: grid; align-items: center; gap: 4rem; padding-block: clamp(6rem, 9vw, 7.5rem) clamp(4rem, 7vw, 6rem); }
+.hero .eyebrow, .content-head .eyebrow, .how .eyebrow { color: var(--primary-text); }
+.hero h1 { margin: 1rem 0 1.25rem; font-size: clamp(2.75rem, 6.5vw, 5rem); line-height: 1; text-wrap: balance; }
+.hero h1 em, .how h2 em { color: var(--primary); }
+.lede { max-width: 34rem; margin: 0 0 2rem; font-size: 1.125rem; line-height: 1.7; color: var(--muted-foreground); }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.hero-private { margin: 1.75rem 0 0; font-size: .8125rem; font-weight: 700; }
+.hero-private a { margin-left: .375rem; color: var(--primary-text); text-underline-offset: 3px; white-space: nowrap; }
+@media (min-width: 960px) { .hero-grid { grid-template-columns: 1.3fr 1fr; } }
+
+.band { padding-block: clamp(5rem, 8vw, 7rem); scroll-margin-top: 4rem; }
+.band-tint { background: var(--muted); }
+.band h2 { margin: 0 0 2rem; font-size: clamp(1.875rem, 4vw, 2.75rem); text-align: center; text-wrap: balance; }
+.band-lede { max-width: 34rem; margin: -1.25rem auto 2.5rem; text-align: center; color: var(--muted-foreground); }
+.band-more { margin: 2rem 0 0; text-align: center; font-size: .9rem; }
+.band-more a:not(.btn) { color: var(--primary-text); font-weight: 700; text-underline-offset: 3px; }
+.note-card { margin: 0; padding: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+.how { text-align: center; }
+.how h2 { max-width: 18ch; margin: .75rem auto 1.5rem; font-size: clamp(2.25rem, 5.5vw, 4rem); line-height: 1.04; }
+.how .band-lede { margin-top: 0; }
+.steps { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; counter-reset: step; text-align: left; }
+.steps li { counter-increment: step; }
+.steps li::before { content: counter(step); font: italic 3rem/1 var(--font-heading); color: var(--primary); }
+.steps h3, .data h3 { margin: .75rem 0 .5rem; font-size: 1.35rem; line-height: 1.2; }
+.steps p { margin: 0; font-size: .9375rem; line-height: 1.7; color: var(--muted-foreground); }
+.data { display: grid; margin-top: 1.25rem; overflow: hidden; border: 1px solid var(--border); border-radius: 1.5rem; background: var(--card); text-align: left; }
+.data-col { padding: clamp(1.5rem, 4vw, 2.5rem); }
+.data-col h3 { margin-top: 0; font-size: 1.75rem; }
+.data-stays { background: var(--secondary); }
+.data ul { margin: 0; padding: 0; list-style: none; font: 1.25rem/1.4 var(--font-heading); }
+.data li { display: flex; gap: .75rem; padding-block: .875rem; border-top: 1px solid var(--tertiary); }
+.data li::before { content: '✓'; color: var(--primary-text); }
+.data dl { margin: 0; }
+.data dt { font-weight: 700; }
+.data dd { margin: .375rem 0 1.25rem; line-height: 1.7; color: var(--muted-foreground); }
+.data p { margin: 0; font-size: .875rem; }
+.data a { color: var(--primary-text); font-weight: 700; text-underline-offset: 3px; }
+.closing { padding-block: clamp(6rem, 9vw, 8rem); text-align: center; }
+.closing h2 { max-width: 26ch; margin: 0 auto 1.5rem; font-size: clamp(2rem, 4.5vw, 3.25rem); line-height: 1.1; text-wrap: balance; }
+@media (min-width: 640px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 800px) { .data { grid-template-columns: 2fr 3fr; } }
+@media (min-width: 1024px) { .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Each step races in from the left, brakes past its spot and jiggles into place, almost together.
+   Without JavaScript they are simply there. */
+.steps[data-reveal='wait'] > li { opacity: 0; }
+.steps[data-reveal='go'] > li { animation: race-in 1s linear both; }
+.steps[data-reveal='go'] > li:nth-child(2) { animation-delay: .08s; }
+.steps[data-reveal='go'] > li:nth-child(3) { animation-delay: .16s; }
+.steps[data-reveal='go'] > li:nth-child(4) { animation-delay: .24s; }
+@keyframes race-in {
+  0% { opacity: 0; transform: translateX(-100vw) skewX(-14deg); animation-timing-function: cubic-bezier(.2, .6, .3, 1); }
+  5% { opacity: 1; }
+  55% { transform: translateX(1.5rem) skewX(-6deg); }
+  68% { transform: translateX(-.75rem) skewX(5deg); }
+  80% { transform: translateX(.375rem) skewX(-2.5deg); }
+  90% { transform: translateX(-.125rem) skewX(1deg); }
+  100% { opacity: 1; transform: none; }
+}
+/* `rotate` is separate from `transform`, so this never restarts the arrival. */
+@media (prefers-reduced-motion: no-preference) { .steps > li:hover { animation-name: race-in, jiggle; animation-duration: 1s, .5s; animation-delay: 0s; } }
+@keyframes jiggle { 25% { rotate: -2deg; } 50% { rotate: 1.5deg; } 75% { rotate: -.75deg; } }

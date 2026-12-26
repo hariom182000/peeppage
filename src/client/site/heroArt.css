@@ -1,0 +1,10 @@
+/* The hero's centrepiece: a page being read, with a gaze moving along it and a note in the margin. */
+.art { position: relative; justify-self: center; width: min(100%, 24rem); }
+.art-page { position: relative; display: flex; flex-direction: column; gap: 1.1rem; padding: 2.5rem 2rem 3.5rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--card); box-shadow: var(--shadow), 10px 10px 0 var(--cover-gold); transform: rotate(2deg); }
+.art-page p { margin: 0 0 .5rem; font: italic 1.25rem var(--font-heading); }
+.art-page i { height: .5rem; border-radius: 1rem; background: var(--muted); }
+.art-gaze { position: absolute; top: 9.4rem; left: 2rem; width: 3.5rem; height: 3.5rem; margin-top: -.5rem; border: 2px solid var(--primary); border-radius: 50%; background: color-mix(in srgb, var(--primary) 18%, transparent); animation: gaze 7s ease-in-out infinite; }
+.art-note { position: absolute; right: -.5rem; bottom: -1.25rem; display: flex; flex-direction: column; max-width: 15rem; padding: .875rem 1rem; border-radius: var(--radius) var(--radius) var(--radius) 0; background: var(--strong); color: var(--on-strong); box-shadow: var(--shadow); font-size: .8rem; animation: note 7s ease-in-out infinite; }
+.art-note strong { font: 1.05rem var(--font-heading); color: var(--tertiary); }
+@keyframes gaze { 0% { transform: translate(0, -3.2rem); } 30% { transform: translate(14rem, -3.2rem); } 40% { transform: translate(0, 0); } 65%, 100% { transform: translate(9rem, 0); } }
+@keyframes note { 0%, 55% { opacity: 0; transform: translateY(8px); } 68%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; } }

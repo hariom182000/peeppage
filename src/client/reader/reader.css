@@ -1,0 +1,48 @@
+/* Reading room layout: header, shelf rail, the page on its desk and the margin panel. */
+.room { display: grid; grid-template: 'header' auto 'main' 1fr / minmax(0, 1fr); height: 100vh; }
+.room h2, .room p { margin: 0; }
+.room h2 { font-size: 1.375rem; }
+.room-header { grid-area: header; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1rem; padding: .625rem 1rem; border-bottom: 1px solid var(--border); background: var(--card); }
+.room-title { display: flex; align-items: center; gap: .875rem; min-width: 0; }
+.room-title > svg { flex: none; }
+.btn.room-home { flex: none; min-height: 2.5rem; padding: 0 .875rem; gap: .375rem; }
+.room-book { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 1.125rem var(--font-heading); }
+.room-nav { display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; }
+.reader-count { min-width: 5.5rem; text-align: center; font: italic 1.05rem var(--font-heading); white-space: nowrap; }
+.room-tools { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; }
+.room-shelf { grid-area: shelf; display: none; flex-direction: column; gap: 1.25rem; min-height: 0; padding: 1.25rem 1rem; border-right: 1px solid var(--border); background: var(--secondary); }
+.room-shelf-head { display: flex; align-items: center; justify-content: space-between; }
+.room-shelf nav { display: flex; flex-direction: column; gap: .5rem; flex: 1; min-height: 0; overflow: auto; }
+.room-item { display: flex; flex: none; align-items: center; gap: .875rem; width: 100%; padding: .625rem; border: 0; border-radius: var(--radius-sm); background: none; text-align: left; cursor: pointer; transition: background-color .15s; }
+.room-item:hover { background: color-mix(in srgb, var(--card) 60%, transparent); }
+.room-item-active { background: var(--card); box-shadow: var(--shadow); }
+.room-thumb { display: block; flex: none; width: 2.25rem; }
+.room-thumb .cover { padding: .375rem .25rem .25rem .5rem; font-size: 6px; }
+.room-shelf-head a { color: inherit; text-decoration: none; }
+.room-item-text { display: flex; flex-direction: column; gap: .2rem; min-width: 0; font-size: .875rem; font-weight: 600; }
+.room-item-text > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.room-item-text small { font-weight: 400; font-size: .75rem; color: var(--muted-foreground); }
+.room-profile { display: flex; align-items: center; gap: .5rem; padding-top: 1rem; border-top: 1px solid var(--tertiary); font-size: .8rem; }
+.room-profile span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.room-main { grid-area: main; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--muted); }
+.room-side { display: none; flex-direction: column; min-height: 0; border-left: 1px solid var(--border); background: var(--card); }
+.room-side-head { padding: 1.25rem; border-bottom: 1px solid var(--border); }
+.room-side-body { display: flex; flex: 1; flex-direction: column; gap: 1.25rem; padding: 1.25rem; overflow: auto; }
+/* Small screens: the companion is a drawer, and opens by itself for a spoken check-in. */
+.room-side-open, .room-side:has(.companion-checkin) { display: flex; position: fixed; z-index: 20; right: 0; bottom: 0; top: 4rem; width: min(22rem, 100%); box-shadow: var(--shadow); }
+@media (max-width: 640px) {
+  .eye-pill span, .room-home span, .room-book { display: none; }
+  .room-header { gap: .5rem; padding-inline: .625rem; }
+  .room-title, .room-tools { gap: .375rem; }
+  .btn.room-home { width: 2.5rem; padding: 0; }
+}
+@media (min-width: 1024px) {
+  .room { grid-template: 'header header' auto 'main side' 1fr / minmax(0, 1fr) 21rem; }
+  .room-side, .room-side:has(.companion-checkin) { grid-area: side; display: flex; position: static; width: auto; box-shadow: none; }
+  .room-panel-toggle { display: none; }
+}
+@media (min-width: 1280px) {
+  .room { grid-template: 'header header header' auto 'shelf main side' 1fr / 16rem minmax(0, 1fr) 21rem; }
+  .room-shelf { display: flex; }
+}
+.room-thumb .cover-page { padding: 0; }

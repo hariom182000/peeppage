@@ -1,0 +1,12 @@
+.shelf { padding-block: 3rem; }
+.shelf h2 { margin: 0; font-size: 1.75rem; text-align: center; }
+.shelf > .btn { display: flex; width: fit-content; margin: 1.5rem auto 0; border-color: var(--primary); }
+/* Spread evenly while the books fit; an overflowing row falls back to the start and scrolls. */
+.shelf-row { display: flex; justify-content: space-evenly; gap: 1.5rem; overflow-x: auto; padding: 1.5rem 1.5rem .5rem; scroll-padding-inline: 1.5rem; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.shelf-item { display: flex; flex: none; flex-direction: column; gap: .375rem; width: 9rem; padding: 0; border: 0; background: none; text-align: left; scroll-snap-align: start; cursor: pointer; }
+.shelf-item .cover { transition: transform .2s ease; }
+.shelf-item:hover .cover, .shelf-item:focus-visible .cover { transform: translateY(-.25rem); }
+.shelf-item .progress { margin-top: .375rem; height: 3px; }
+.shelf-title { overflow: hidden; font: 1rem var(--font-heading); white-space: nowrap; text-overflow: ellipsis; }
+.shelf-sub { font-size: .75rem; color: var(--muted-foreground); }
+.shelf-missing .cover { opacity: .55; }

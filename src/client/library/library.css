@@ -1,0 +1,34 @@
+.toolbar { display: flex; flex-wrap: wrap; gap: .75rem; }
+.toolbar-search, .toolbar-sort { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--border); border-radius: 999px; background: var(--card); font-size: .875rem; }
+.toolbar-search:focus-within { border-color: var(--primary); }
+.toolbar input, .toolbar select { border: 0; outline: 0; background: none; color: inherit; font: inherit; }
+.toolbar input { width: 11rem; }
+.toolbar select { font-weight: 700; cursor: pointer; }
+.toolbar select option { background: var(--card); }
+.toolbar-sort:focus-within { border-color: var(--primary); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: 2.25rem 1.5rem; margin: 0; padding: 0; list-style: none; }
+.tile { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+.tile-cover { padding: 0; border: 0; background: none; cursor: pointer; }
+.tile-cover:disabled { opacity: .55; cursor: default; }
+.tile-cover .cover { transition: transform .2s ease; }
+.tile-cover:hover .cover { transform: translateY(-.375rem); }
+.tile-body { display: flex; flex-direction: column; gap: .3rem; }
+.tile-body h2 { margin: 0; overflow: hidden; font-size: 1.15rem; white-space: nowrap; text-overflow: ellipsis; }
+.tile-body p { margin: 0; font-size: .75rem; color: var(--muted-foreground); }
+.tile-actions { display: flex; align-items: center; justify-content: space-between; margin-top: .5rem; }
+.tile-actions .btn { min-height: 2.25rem; font-size: .8rem; }
+.tile-actions .icon-btn { width: 2.25rem; height: 2.25rem; }
+/* On phones each book is a row: cover beside its details. */
+@media (max-width: 30rem) {
+  .grid { grid-template-columns: 1fr; gap: 1.5rem; }
+  .tile { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; align-items: start; }
+}
+.dialog { width: min(28rem, calc(100vw - 2rem)); padding: 1.75rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--foreground); box-shadow: var(--shadow); }
+.dialog::backdrop { background: rgba(20, 16, 12, .4); }
+.dialog h2 { margin: 0 0 1rem; font-size: 1.5rem; overflow-wrap: anywhere; }
+.dialog .check + .check { margin-top: .875rem; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.5rem; }
+.first-book { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: clamp(2.5rem, 7vw, 5rem) 1.5rem; border: 2px dashed var(--input); border-radius: 1.5rem; text-align: center; }
+.first-glasses { width: 11rem; rotate: -8deg; }
+.first-book h2 { max-width: 20ch; margin: 0; font-size: 2rem; line-height: 1.15; }
+.first-book p { margin: 0; }

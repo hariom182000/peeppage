@@ -1,0 +1,47 @@
+/* PeepPage design tokens: warm paper, ink, terracotta and pale gold. */
+:root {
+  --background: #faf7f2; --foreground: #1f2328; --card: #fffdf9; --muted: #f1ece3;
+  --ink: #1f2328; --ink-soft: #2c3137; --on-ink: #f7f1e6; --on-ink-muted: #b9b3a8;
+  --primary: #c65d3b; --primary-foreground: #13110f; --primary-text: #a4452a;
+  --secondary: #f6eed6; --tertiary: #e8cf85; --tertiary-foreground: #2a2313; --tertiary-text: #765b10;
+  --accent: #f3dccf; --muted-foreground: #5d6269; --destructive-text: #a93e38;
+  --border: #e3ddd2; --input: #cfc8bb; --ring: #c65d3b;
+  --radius: .875rem; --radius-sm: .5rem;
+  --shadow: 0 18px 40px -22px rgba(31, 35, 40, .35);
+  --strong: var(--ink); --on-strong: var(--on-ink);
+  --cover-gold: var(--tertiary); --on-cover-gold: var(--tertiary-foreground);
+  --cover-clay: var(--primary); --on-cover-clay: var(--primary-foreground);
+  --page: #fff; --page-filter: none;
+  color-scheme: light;
+  --font-sans: 'DM Sans', ui-sans-serif, sans-serif;
+  --font-heading: 'DM Serif Display', Georgia, serif;
+  font-family: var(--font-sans); color: var(--foreground); background: var(--background);
+  -webkit-font-smoothing: antialiased;
+}
+/* Dark: warm charcoal with the same terracotta and pale gold. --ink stays a surface darker than the page. */
+:root[data-theme='dark'] {
+  --background: #181412; --foreground: #ece4d8; --card: #221d1a; --muted: #2a2420;
+  --ink: #120f0d; --ink-soft: #292320; --on-ink: #f1e9dc; --on-ink-muted: #ada294;
+  --primary: #d97450; --primary-text: #ee9d7e;
+  --secondary: #2c251b; --tertiary: #cdb26c; --tertiary-text: #e0c57c;
+  --accent: #443028; --muted-foreground: #b4a999; --destructive-text: #f29c92;
+  --border: #39312b; --input: #5a4e45; --ring: #d97450;
+  --shadow: 0 18px 40px -22px rgba(0, 0, 0, .75);
+  --strong: #382f29; --on-strong: #f3ecdf;
+  --cover-gold: #52431f; --on-cover-gold: #f2e2b0;
+  --cover-clay: #84402a; --on-cover-clay: #fbeee6;
+  --page: #d3cdc3; --page-filter: brightness(.8) sepia(.18);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input { font: inherit; color: inherit; }
+h1, h2, h3 { font-family: var(--font-heading); font-weight: 400; letter-spacing: -.01em; }
+em { font-style: italic; }
+::selection { background: color-mix(in srgb, var(--tertiary) 70%, transparent); }
+:focus-visible, .upload:focus-within { outline: 2px solid var(--ring); outline-offset: 3px; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+

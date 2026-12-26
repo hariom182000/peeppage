@@ -1,0 +1,20 @@
+/* Waiting states, the sign-in bookplate and form controls. */
+.auth-wait { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; min-height: 100vh; color: var(--muted-foreground); }
+.signin { display: grid; place-items: center; min-height: 100vh; padding: 2rem 1.25rem; background: radial-gradient(circle at 50% 0%, var(--secondary), var(--background) 70%); }
+.signin-card { display: flex; flex-direction: column; gap: 1rem; width: min(100%, 26rem); padding: 2.75rem 2.25rem 2.25rem; border-top: 6px solid var(--tertiary); border-radius: 12rem 12rem var(--radius) var(--radius); background: var(--card); box-shadow: var(--shadow); text-align: center; animation: rise .5s ease both; }
+.signin-mark { align-self: center; }
+.signin-card h1 { margin: -.5rem 0 0; font-size: 2.75rem; }
+.signin-card h1 em, .signup-story em { color: var(--primary); }
+.signin-card p, .signup-form p { margin: 0; }
+.signin-card .field { text-align: left; }
+.signin-card .auth-check { align-self: flex-start; }
+.field { display: flex; flex-direction: column; gap: .375rem; font-size: .8rem; font-weight: 700; }
+.field input { width: 100%; min-height: 3rem; padding: 0 .875rem; border: 1px solid var(--input); border-radius: var(--radius-sm); background: var(--background); font-size: 1rem; font-weight: 400; transition: border-color .15s, box-shadow .15s; }
+.field input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 16%, transparent); }
+.field input[aria-invalid='true'] { border-color: var(--destructive-text); }
+.field small { font-weight: 400; color: var(--muted-foreground); }
+.field small.field-problem, .auth-error { color: var(--destructive-text); }
+.auth-check { display: flex; align-items: center; gap: .5rem; font-size: .875rem; }
+.auth-check input { width: 1rem; height: 1rem; accent-color: var(--primary); }
+.auth-alt { font-size: .875rem; color: var(--muted-foreground); }
+.auth-toast { position: fixed; z-index: 30; right: 1rem; bottom: 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); box-shadow: var(--shadow); }

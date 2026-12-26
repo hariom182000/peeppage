@@ -1,0 +1,21 @@
+.profile { display: flex; flex-direction: column; gap: 1.25rem; }
+.profile h2 { margin: 0 0 1rem; font-size: 1.5rem; }
+.profile .note-card > p { margin: 0 0 1rem; line-height: 1.6; }
+.profile .note-card > p:last-child { margin-bottom: 0; }
+.profile a { color: var(--primary-text); }
+.totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 0; }
+.totals > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .25rem; padding: 1rem 1.25rem; }
+.totals dt { font-size: .75rem; color: var(--muted-foreground); }
+.totals dd { margin: 0; font: 1.75rem var(--font-heading); color: var(--primary-text); }
+@media (min-width: 640px) { .totals { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.details, .danger form { display: flex; flex-direction: column; gap: 1rem; }
+.details h2 { margin-bottom: 0; }
+.details input[readonly] { color: var(--muted-foreground); background: var(--muted); }
+.details-end { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+.choices label { position: relative; cursor: pointer; }
+.choices input { position: absolute; opacity: 0; }
+.choices span { display: block; padding: .625rem 1.125rem; border: 1px solid var(--border); border-radius: 999px; font-size: .875rem; font-weight: 700; }
+.choices input:checked + span { border-color: var(--primary); background: var(--accent); }
+.choices input:focus-visible + span { outline: 2px solid var(--ring); outline-offset: 2px; }
+.btn-danger { border-color: var(--destructive-text); background: none; color: var(--destructive-text); }

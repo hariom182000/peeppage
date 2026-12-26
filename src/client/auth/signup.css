@@ -1,0 +1,22 @@
+/* Create account: a gold story column beside the form. */
+.signup { display: grid; min-height: 100vh; }
+.signup-story { display: flex; flex-direction: column; gap: 2rem; padding: 2.5rem clamp(1.5rem, 4vw, 4rem); background: var(--secondary); }
+.signup-story h2 { margin: 0; max-width: 16ch; font-size: clamp(2.25rem, 4vw, 3.5rem); line-height: 1.05; }
+.signup-story ol { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.signup-story li { display: grid; grid-template-columns: 3.5rem 1fr; padding: 1.25rem 0; border-top: 1px solid var(--tertiary); counter-increment: step; }
+.signup-story li::before { content: counter(step); grid-row: span 2; font: italic 2.5rem/1 var(--font-heading); color: var(--primary); }
+.signup-story li span { color: var(--muted-foreground); font-size: .9rem; line-height: 1.6; }
+.signup-fine { margin: auto 0 0; font-size: .75rem; color: var(--muted-foreground); }
+.signup-form { display: flex; flex-direction: column; justify-content: center; gap: 1.25rem; width: min(100%, 40rem); margin: 0 auto; padding: 2.5rem clamp(1.5rem, 4vw, 3rem); animation: rise .5s ease both; }
+.signup-form h1 { margin: -.5rem 0 .5rem; font-size: 2.5rem; }
+.signup-grid { display: grid; gap: 1rem; }
+.signup-why { padding: .875rem 1rem; border-left: 3px solid var(--tertiary); background: var(--muted); font-size: .8rem; line-height: 1.6; }
+.signup-form .btn-large { align-self: stretch; }
+@media (min-width: 640px) {
+  .signup-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .field-name { grid-column: span 4; }
+  .field-age { grid-column: span 2; }
+  .field-email, .field-phone { grid-column: span 3; }
+  .signup-grid .field-password { grid-column: span 6; }
+}
+@media (min-width: 1024px) { .signup { grid-template-columns: minmax(22rem, 2fr) 3fr; } }

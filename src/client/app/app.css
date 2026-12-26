@@ -1,0 +1,7 @@
+/* Shared by signed-in pages. */
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-block: 2.5rem 1.5rem; }
+.page-head h1 { margin: 0; font-size: clamp(2.25rem, 5vw, 3rem); line-height: 1.05; }
+.page-head p { margin: .5rem 0 0; }
+.progress { display: block; height: 4px; overflow: hidden; border-radius: 4px; background: var(--border); }
+.progress > span { display: block; height: 100%; background: var(--primary); }
+.app-message { margin: 1rem 0 0; color: var(--destructive-text); }

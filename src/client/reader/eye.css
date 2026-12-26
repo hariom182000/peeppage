@@ -1,0 +1,31 @@
+/* Eye tracking: header pill, side card, camera prompt, calibration and failure notice. */
+.eye-pill { display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; padding: 0 .875rem; border: 1px dashed var(--input); border-radius: 999px; background: none; font-size: .75rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.eye-pill-on { border: 1px solid var(--border); background: var(--secondary); }
+.eye-pill-on svg { color: var(--primary-text); }
+.focus-card { display: flex; flex: none; flex-direction: column; gap: .625rem; margin-top: auto; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+.focus-head { display: flex; align-items: center; gap: .5rem; }
+.focus-head svg { color: var(--primary-text); }
+.focus-head strong { margin-right: auto; font: 1.05rem var(--font-heading); }
+.focus-state { font-size: .75rem; font-weight: 700; color: var(--muted-foreground); }
+.focus-card p { font-size: .75rem; line-height: 1.6; color: var(--muted-foreground); }
+.focus-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.focus-actions .btn { flex: 1; min-height: 2.25rem; padding: 0 .75rem; font-size: .75rem; }
+.eye-veil, .calibration { position: fixed; inset: 0; z-index: 1000; }
+.eye-veil { display: grid; place-items: center; padding: 1.25rem; background: color-mix(in srgb, var(--ink) 88%, transparent); }
+.eye-card { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: min(100%, 28rem); padding: 2.5rem 2rem; border-radius: var(--radius); background: var(--card); text-align: center; line-height: 1.6; animation: rise .4s ease both; }
+.eye-card h2 { font-size: 2.25rem; line-height: 1.1; }
+.eye-card h2 em { color: var(--primary); }
+.eye-fine { font-size: .75rem; color: var(--muted-foreground); }
+.eye-wait { font-weight: 700; animation: breathe 1.8s ease-in-out infinite; }
+.eye-pulse { border-radius: 50%; animation: ripple 2s ease-out infinite; }
+.calibration { background: var(--background); }
+.calibration-help { position: absolute; top: 18%; left: 50%; display: flex; flex-direction: column; align-items: center; gap: .625rem; width: min(30rem, 76vw); transform: translateX(-50%); text-align: center; }
+.calibration-help .eyebrow { color: var(--primary-text); }
+.calibration-help h2 { font-size: 2rem; }
+.calibration-dot { position: absolute; translate: -50% -50%; width: 2.25rem; height: 2.25rem; border: 6px solid var(--tertiary); border-radius: 50%; background: var(--primary); cursor: pointer; animation: ripple 1.6s ease-out infinite; transition: scale .15s; }
+.eye-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; padding: .625rem 1rem; background: var(--secondary); font-size: .8rem; }
+.eye-notice .btn { min-height: 2rem; font-size: .75rem; }
+/* WebGazer pins its preview top-left; move it clear of the calibration dots. */
+#webgazerVideoContainer { z-index: 1001; top: calc(70% - 90px) !important; left: calc(50% - 120px) !important; pointer-events: none; }
+@keyframes ripple { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 45%, transparent); } to { box-shadow: 0 0 0 22px transparent; } }
+@keyframes breathe { 50% { opacity: .45; } }
