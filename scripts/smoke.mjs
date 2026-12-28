@@ -40,9 +40,6 @@ try {
   await page.click('Try the demo')
   await same('signed-in home sections', 'hero classics how stories faq')
 
-  await page.upload(pdf)
-  check('adding a PDF opens the reader and draws the page', await shows('.room canvas'))
-  // The stand-in server has no AI, so fixed replies stand in for it from here.
   await page.run(`(() => {
     const real = window.fetch
     const replies = { difficulty: { hard: [] }, words: { words: [{ term: 'reading', meaning: 'Looking at words.' }] },
@@ -52,6 +49,9 @@ try {
       return reply ? Promise.resolve(Response.json(reply)) : real(url, options)
     }
   })()`)
+  await page.upload(pdf)
+  check('adding a PDF opens the reader and draws the page', await shows('.room canvas'))
+  // The stand-in server has no AI, so fixed replies stand in for it from here.
   check('asks before touching the camera', await shows('#consent-title') && !(await page.run(`!!document.getElementById('webgazerVideoFeed')`)))
   await page.click('Read without eye tracking')
   check('the reading page opens calm: margin and shelf closed', await page.run(`[...document.querySelectorAll('.room-side, .room-shelf, .room-menu')].every((e) => !e.offsetParent && getComputedStyle(e).display === 'none')`))
@@ -62,6 +62,7 @@ try {
   await page.until(`!!document.querySelector('.ask-button:not(:disabled)')`)
   await page.click('Ask')
   check('Ask opens the glass card', await page.until(`!!document.querySelector('.ask-form')`))
+  check('the card can be dragged', await page.run(`!!document.querySelector('.ask-head.drag-handle')`))
   check('the mic sits in the question field', await page.run(`!!document.querySelector('.ask-form [aria-label="Ask by voice"]')`))
   check('asking lights the paragraph', await page.until(`!!document.querySelector('.para-light')`))
   await page.run(`(() => {
@@ -95,6 +96,12 @@ try {
   await shows('.shelf-item')
   await page.run(`document.querySelector('.shelf-item').click()`)
   check('a book without its file asks for it on the reading page', await shows('.add-again'))
+
+  await page.go(base)
+  await page.run(`window.aiCalls = []; const before = window.fetch; window.fetch = (url, o) => { if (String(url).includes('/api/ai/')) aiCalls.push(url); return before(url, o) }`)
+  await page.run(`document.querySelector('.classics button').click()`)
+  check('a sample opens in one tap', await shows('.room canvas'))
+  check('with its hard words already there', await page.until(`CSS.highlights.has('hard-words') && aiCalls.length === 0`))
 
   await page.go(`${base}privacy`)
   check('privacy policy page opens', await page.until(`document.querySelector('h1')?.textContent.includes('What we keep')`))

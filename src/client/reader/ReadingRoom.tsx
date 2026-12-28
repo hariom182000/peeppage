@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import type { User } from '../../shared/types.ts'
 import type { Library } from '../books/useLibrary.ts'
 import { openBook } from '../books/useUpload.ts'
+import { loadSample } from '../samples/loadSample.ts'
+import { sampleFor } from '../samples/samples.ts'
 import { Companion } from '../companion/Companion.tsx'
 import type { ReaderSnapshot } from '../contract.ts'
 import { navigate } from '../router/path.ts'
@@ -19,7 +21,12 @@ export default function ReadingRoom({ library, user, docId, onLogout }: Props) {
   // Don't ask for the camera for a book this device cannot open.
   const [found, setFound] = useState<{ key: string; here: boolean }>()
   useEffect(() => {
-    void getFile(key).then((file) => setFound({ key, here: Boolean(file) }))
+    void getFile(key).then(async (file) => {
+      // A sample comes from our own site the first time it is opened.
+      const sample = !file && sampleFor(docId)
+      const added = sample && (await loadSample(sample).then((f) => library.addFiles([f]), () => undefined))
+      setFound({ key, here: Boolean(file || added) })
+    })
   }, [key])
 
   // Switching books keeps the room (and camera) while the next file is looked up.

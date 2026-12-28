@@ -27,8 +27,10 @@ export async function explain(key: string, request: ExplainRequest) {
     model: 'sarvam-105b-conversations',
     maxTokens: 220, // translating and speaking are billed by the character
     temperature: 0.3,
-    system: `You explain a passage to a reader in short, plain English sentences, under 120 words, no lists or \
-markdown. Use only the supplied text. No predictions or spoilers about what comes later.
+    system: `You help a reader understand a passage, in plain English and under 100 words, no lists or markdown. \
+Do not restate it. Say what it really means, why the author says it here, and give one concrete everyday example. \
+Take what you say about this book only from the supplied text; if you add general knowledge, begin it with \
+"In general,". No predictions or spoilers about what comes later.
 ${f.rule}`,
     user: `${passages(f, request, CONTEXT_CHARS)}\n\n${target}`,
   })

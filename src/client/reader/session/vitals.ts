@@ -1,4 +1,5 @@
 // Turns frame-by-frame face measures into signs of fading attention. Pure apart from console notes.
+import { HEAD_AWAY_MS } from '../../../shared/attention.ts'
 import type { FaceMeasures } from '../gaze/face.ts'
 
 const CLOSED_BELOW = 0.14 // shut for anyone
@@ -9,6 +10,7 @@ const YAWN_ABOVE = 0.5
 const YAWN_MS = 2_000 // talking opens the mouth only briefly
 const TURNED_YAW = 0.18
 const TURNED_PITCH = 0.14
+const UNMISTAKABLE = 1.5 // a turn this many times the threshold, or no face at all, counts double
 const BASELINE_FRAMES = 20 // the reader's own straight-ahead pose, learnt at the start
 const HOLD_MS = 10_000 // report a stretch this long after it ends, so no consumer misses it
 const SHARE_MS = 60_000
@@ -23,10 +25,11 @@ function stretch(name: string) {
   let held = 0
   let heldFor = 0
   return {
-    update(on: boolean, dt: number) {
+    /** `weight` hurries a clear sign to where it is acted on; after that it counts real time. */
+    update(on: boolean, dt: number, weight = 1) {
       heldFor -= dt
       if (on) {
-        ms += dt
+        ms += ms < HEAD_AWAY_MS ? dt * weight : dt
         gap = 0
         return
       }
@@ -66,6 +69,11 @@ export function createVitals() {
     return Math.abs(face.yaw - straight.yaw) > TURNED_YAW || Math.abs(face.pitch - straight.pitch) > TURNED_PITCH
   }
 
+  const turnedFar = (face: FaceMeasures) =>
+    Boolean(straight) &&
+    (Math.abs(face.yaw - straight!.yaw) > TURNED_YAW * UNMISTAKABLE ||
+      Math.abs(face.pitch - straight!.pitch) > TURNED_PITCH * UNMISTAKABLE)
+
   return {
     /** `face` is null when nobody is in view, undefined when the camera can't say. */
     update(face: FaceMeasures | null | undefined, dt: number) {
@@ -78,8 +86,9 @@ export function createVitals() {
       if (face && straight) levels.push({ at: clock, level: face.eyes / straight.eyes })
       levels = levels.filter((l) => clock - l.at < LEVEL_MS)
       closed.update(shut, dt)
-      away.update(headAway, dt)
-      unseen.update(face === null, dt)
+      const weight = face === null || (face && turnedFar(face)) ? 2 : 1
+      away.update(headAway, dt, weight)
+      unseen.update(face === null, dt, 2)
       if (face && !headAway) frames.push({ at: clock, dt, shut })
       frames = frames.filter((f) => clock - f.at < SHARE_MS)
 

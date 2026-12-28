@@ -2,8 +2,10 @@
 import assert from 'node:assert/strict'
 import { createTracker } from '../src/client/reader/session/tracker.ts'
 import { countSweeps } from '../src/client/reader/gaze/sweep.ts'
+import { createPageQueue } from '../src/client/companion/pageQueue.ts'
 import { hold, place } from '../src/client/companion/place.ts'
-import { nextStep, stillDue, stillWait } from '../src/client/companion/schedule.ts'
+import { refusal } from '../src/shared/guard.ts'
+import { readNeedMs, nextStep, stillDue, stillWait } from '../src/client/companion/schedule.ts'
 import { createVitals } from '../src/client/reader/session/vitals.ts'
 import { alarm, struggling } from '../src/shared/attention.ts'
 
@@ -48,7 +50,22 @@ const phone = place({ left: 20, top: 150, right: 360, bottom: 240 }, 370, 300, {
 
 const scrolled = hold(wide, place({ ...para, top: 40, bottom: 130 }, 1104, 300, { width: 1440, height: 800 }))
 
+const queue = createPageQueue()
+queue.focus(10)
+for (const page of [9, 12, 10, 11]) queue.add(page, page)
+const order = [queue.next(), queue.next(), queue.next(), queue.next()].join()
+queue.add(12, 12)
+queue.focus(40)
+const afterJump = queue.next()
+
 const cases = {
+  'a hard page needs longer to count as read': [readNeedMs(300, 0, 0.9) > readNeedMs(300, 0, 0.1), true],
+  'a page with little on it still needs a moment': [readNeedMs(5, 0, undefined), 6_000],
+  'words load nearest first, ahead before behind': [order, '10,11,12,9'],
+  'pages left behind by a jump are dropped': [afterJump, undefined],
+  'ask refuses to spoil': [refusal('So what happens next?'), 'later'],
+  'ask refuses to summarise': [refusal('summarise this chapter'), 'summary'],
+  'ask still explains how things work': [refusal('what happens if the maxim contradicts itself?'), undefined],
   'scrolling moves the arrow tip only': [
     `${scrolled.top},${scrolled.arrow.from}` === `${wide.top},${wide.arrow.from}` && scrolled.arrow.to[1] < wide.arrow.to[1], true],
   'a card sits beside its text, not over it': [wide.left > para.right, true],
@@ -73,7 +90,9 @@ const cases = {
   'eyes closed': [after([{ ...open, eyes: 0.05 }, 5]), 'eyes closed'],
   'eyes reopened moments ago': [after([{ ...open, eyes: 0.05 }, 6], [open, 4]), 'eyes closed'],
   'head turned': [after([{ ...open, yaw: 0.8 }, 11]), 'head turned away'],
-  'brief glance aside': [after([{ ...open, yaw: 0.8 }, 4], [open, 15]), null],
+  'a full turn is noticed in seconds': [after([{ ...open, yaw: 0.8 }, 3.5]), 'head turned away'],
+  'a slight turn is given longer': [after([{ ...open, yaw: open.yaw + 0.25 }, 3.5]), null],
+  'brief glance aside': [after([{ ...open, yaw: 0.8 }, 2], [open, 15]), null],
   'out of view': [after([null, 11]), 'out of view'],
   'left the desk': [after([null, 150]), null],
   'camera cannot say': [after([undefined, 30]), null],

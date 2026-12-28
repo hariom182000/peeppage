@@ -10,6 +10,7 @@ import { PageNav } from './PageNav.tsx'
 import { PageView } from './PageView.tsx'
 import { ReaderStatus } from './ReaderStatus.tsx'
 import { usePageScale } from './usePageScale.ts'
+import { useReadMarks } from './useReadMarks.ts'
 
 type Props = {
   loaded: Loaded
@@ -25,6 +26,7 @@ export function Pages({ loaded, nav, gaze, onSnapshot }: Props) {
   const { scale, zoomIn, zoomOut } = usePageScale(scroller, sizes, position)
   const session = { scroller, ready: scale > 0, loaded, position, gaze, onSnapshot }
   const { status, goTo } = useReadingSession(session)
+  const isRead = useReadMarks(book.docId)
 
   return (
     <>
@@ -36,6 +38,7 @@ export function Pages({ loaded, nav, gaze, onSnapshot }: Props) {
             key={i}
             doc={doc}
             number={i + 1}
+            read={isRead(i + 1)}
             scale={scale}
             width={size.width * scale}
             height={size.height * scale}

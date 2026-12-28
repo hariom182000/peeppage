@@ -2,10 +2,10 @@ import { memo, useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { PdfDoc } from '../pdf/pdf.ts'
 import { renderPage } from './renderPage.ts'
 
-type Props = { doc: PdfDoc; number: number; width: number; height: number; scale: number }
+type Props = { doc: PdfDoc; number: number; width: number; height: number; scale: number; read: boolean }
 
 /** A page placeholder that renders its canvas and text layer only while near the viewport. */
-export const PageView = memo(function PageView({ doc, number, width, height, scale }: Props) {
+export const PageView = memo(function PageView({ doc, number, width, height, scale, read }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const canvasHost = useRef<HTMLDivElement>(null)
   const textHost = useRef<HTMLDivElement>(null)
@@ -35,6 +35,7 @@ export const PageView = memo(function PageView({ doc, number, width, height, sca
     <div ref={root} className="reader-page" data-page={number} style={style as CSSProperties}>
       <div ref={canvasHost} />
       <div ref={textHost} />
+      {read && <span className="read-tick" role="img" aria-label="Read" title="You've read this page">✓</span>}
     </div>
   )
 })

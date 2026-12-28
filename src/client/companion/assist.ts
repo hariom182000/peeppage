@@ -45,6 +45,13 @@ export function createAssist({ store, reading, switchedOff }: Core, words: Words
   return {
     load,
     isBusy: jobs.isBusy,
+    /** What was said about one page does not stay once the reader is on another. */
+    leavePage(page: number) {
+      const { result, loading, notice, stuck } = store.get().assist
+      if (result ? result.page === page : !loading && !notice) return
+      jobs.cancel()
+      store.set({ assist: { ...emptyAssist, stuck } })
+    },
     reset() {
       jobs.cancel()
       store.set({ assist: emptyAssist })

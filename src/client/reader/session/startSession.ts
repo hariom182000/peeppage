@@ -7,6 +7,8 @@ import { startAttentionLoop, type Status } from './attentionLoop.ts'
 import { createBlockIndex } from './blockIndex.ts'
 import { watchFocus } from './focus.ts'
 import { createLocator } from './locator.ts'
+import { lookAhead } from './lookAhead.ts'
+import { servePassages } from './passages.ts'
 import type { Position } from './pageScroll.ts'
 import { trackProgress } from './progress.ts'
 import { createSnapshotEmitter } from './snapshot.ts'
@@ -51,8 +53,11 @@ export function startSession({ root, loaded, position, gaze, onSnapshot, onStatu
     onNoText: () => onSnapshot(null),
   })
   void progress.save()
+  const stopServing = servePassages(root, blocks, locator)
+  lookAhead(loaded.book.docId, root, blocks, position, signal) // after trackProgress, which moves `position`
 
   return () => {
+    stopServing()
     abort.abort()
     void progress.save(true)
     onSnapshot(null)

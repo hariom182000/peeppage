@@ -25,6 +25,11 @@ export function createDifficulty({ store, switchedOff }: Core) {
       )
     },
     hard: (snapshot: ReaderSnapshot): number | undefined => pages.get(key(snapshot))?.[snapshot.block],
+    /** The page as a whole, once rated. */
+    pageHard(snapshot: ReaderSnapshot): number | undefined {
+      const rated = pages.get(key(snapshot))
+      return rated?.length ? rated.reduce((sum, h) => sum + h, 0) / rated.length : undefined
+    },
   }
 }
 

@@ -16,10 +16,12 @@ export const askRoutes = new Hono<AppEnv>()
 askRoutes.post('/', limitBody(MAX_JSON_BYTES), async (c) => {
   const request = parseAsk(await readJson(c))
   if (!request) return fail(c, 'invalid request', 400)
-  const may = (kind: 'text' | 'explain' | 'voice') => spend(c.env.DB, c.var.userId, kind)
-  if (!(await may('text'))) return fail(c, "You have used today's questions.", 429)
+  const may = (kind: 'ask' | 'explain' | 'voice') => spend(c.env.DB, c.var.userId, kind)
+  if (!(await may('ask'))) return fail(c, "You have used today's questions.", 429)
   const key = c.env.SARVAM_API_KEY
-  const { text, quotes } = await answer(key, request)
+  const { text, quotes, refused } = await answer(key, request)
+  // A refusal is never worth paying to translate or speak.
+  if (refused) return c.json<AskResponse>({ answer: text, quotes, language: 'en-IN', audioBase64: null, refused })
 
   // Another language costs far more; when that allowance is gone the English answer still arrives.
   const translated = Boolean(request.language && request.language !== 'en-IN') && (await may('explain'))

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { BACK } from '../roomSlots.ts'
 import { stillDue } from './schedule.ts'
 
 const GAP_MS = 30_000 // between one reminder and the next, so it stays a nudge
-const MOVES = ['scroll', 'wheel', 'keydown', 'pointerdown', 'touchmove']
+const MOVES = ['scroll', 'wheel', 'keydown', 'pointerdown', 'touchmove', BACK]
 
 /**
  * True once the page has sat still for longer than its text takes to read; any movement clears it.

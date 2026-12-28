@@ -1,26 +1,32 @@
-// A page is read once the reader has spent a while on it and moved on. Coming back to it is quiet.
+// A page is read once it has had the time it needs and the reader has moved on past it.
+// Coming back to a read page is quiet.
 import { recall, remember } from '../pageStore.ts'
 import type { ReaderSnapshot } from '../contract.ts'
+import { announceRead } from '../roomSlots.ts'
+import { readNeedMs } from './schedule.ts'
 
-const READ_AFTER_MS = 15_000
 const MAX_STEP_MS = 4_000 // a longer gap between snapshots was not reading
 
+type Pace = { msPerWord: number; hard: number | undefined }
+
 export function createReadPages() {
-  let on = ''
-  let spent = 0
+  const spent = new Map<string, number>() // adds up over visits
+  let on: { docId: string; page: number; need: number } | null = null
   let seenAt = 0
 
-  /** True when this page was already read before the reader arrived on it. */
-  return function note({ docId, page }: ReaderSnapshot): boolean {
-    const key = `${docId}:${page}`
+  /** True when the page the reader is on has been read before. */
+  return function note({ docId, page, pageBlocks }: ReaderSnapshot, { msPerWord, hard }: Pace): boolean {
     const now = performance.now()
-    if (on) spent += Math.min(now - seenAt, MAX_STEP_MS)
+    const before = on && `${on.docId}:${on.page}`
+    if (on && before) spent.set(before, (spent.get(before) ?? 0) + Math.min(now - seenAt, MAX_STEP_MS))
     seenAt = now
-    if (key !== on) {
-      if (on && spent >= READ_AFTER_MS) remember('read', on, true)
-      on = key
-      spent = 0
+    const passed = on && on.docId === docId && page > on.page
+    if (passed && spent.get(before!)! >= on!.need && !recall('finished', before!)) {
+      remember('finished', before!, true)
+      announceRead()
     }
-    return recall<boolean>('read', key) === true
+    const words = pageBlocks.join(' ').split(/\s+/).length
+    on = { docId, page, need: readNeedMs(words, msPerWord, hard) }
+    return recall<boolean>('finished', `${docId}:${page}`) === true
   }
 }

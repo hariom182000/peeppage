@@ -114,6 +114,7 @@ export type Word = { term: string; meaning: string }
 export type WordsResponse = { words: Word[] }
 
 // POST /api/ai/ask AskRequest -> AskResponse     POST /api/ai/ask/hear (audio) -> HearResponse
-export type AskRequest = ReadingContext & { question: string; language?: string; voice: boolean }
-export type AskResponse = { answer: string; quotes: string[]; language: string; audioBase64: string | null }
+export type AskTurn = { question: string; answer: string }
+export type AskRequest = ReadingContext & { question: string; history?: AskTurn[]; deeper?: boolean; language?: string; voice: boolean }
+export type AskResponse = { answer: string; quotes: string[]; language: string; audioBase64: string | null; refused?: boolean }
 export type HearResponse = { transcript: string }

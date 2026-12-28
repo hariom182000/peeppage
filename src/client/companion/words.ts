@@ -1,54 +1,87 @@
-// Fetches hard words for this page and the next two, so they are there when the reader arrives.
+// Fetches hard words for a page before the reader needs them, a few pages at a time.
 import { recall, remember } from '../pageStore.ts'
-import type { ReaderSnapshot } from '../contract.ts'
-import { ApiFailure, api } from './api.ts'
+import type { PageText } from '../roomSlots.ts'
+import { api } from './api.ts'
 import type { Core } from './core.ts'
+import { createPageQueue } from './pageQueue.ts'
 
-const RETRY_MS = 30_000
+const AT_ONCE = 2
+const TRIES = 3
+const RETRY_MS = 5_000 // times the number of failures
+
+type Term = { term: string; meaning: string }
+type Job = { key: string; page: number; paragraphs: string[] }
 
 export const pageKey = (docId: string, page: number) => `${docId}:${page}`
 
 export function createWords({ store, switchedOff }: Core) {
-  const asked = new Set<string>()
+  const taken = new Set<string>() // fetched or on the way
+  const failures = new Map<string, number>()
+  let queue = createPageQueue<Job>()
+  let book = ''
+  let running = 0
 
-  function load(key: string, paragraphs: string[]) {
-    asked.add(key)
-    api.words({ paragraphs }).then(
-      ({ words }) => {
-        remember('words', key, []) // even a page with no hard words is not asked about again
-        add(key, words)
-      },
-      (error) => {
-        // Out of allowance stays out; anything else is worth another try later.
-        if (!switchedOff(error) && !(error instanceof ApiFailure && error.status === 429)) {
-          setTimeout(() => asked.delete(key), RETRY_MS)
-        }
-      },
-    )
+  function pump() {
+    const { paused, unavailable } = store.get()
+    while (!paused && !unavailable && running < AT_ONCE) {
+      const job = queue.next()
+      if (!job) return
+      fetchWords(job)
+    }
+  }
+
+  function fetchWords(job: Job) {
+    taken.add(job.key)
+    running++
+    api
+      .words({ paragraphs: job.paragraphs })
+      .then(
+        ({ words }) => add(job.key, words),
+        (error) => {
+          if (switchedOff(error)) return
+          taken.delete(job.key)
+          const failed = (failures.get(job.key) ?? 0) + 1
+          failures.set(job.key, failed)
+          if (failed >= TRIES) return
+          const from = queue
+          setTimeout(() => {
+            from.add(job.page, job) // ignored if the reader has moved far away
+            pump()
+          }, failed * RETRY_MS)
+        },
+      )
+      .finally(() => {
+        running--
+        pump()
+      })
   }
 
   /** Adds words to a page, keeping one meaning for each. */
-  function add(key: string, words: { term: string; meaning: string }[]) {
+  function add(key: string, words: Term[]) {
     const known = store.get().words[key] ?? []
     const fresh = words.filter((w) => !known.some((k) => k.term.toLowerCase() === w.term.toLowerCase()))
     if (!fresh.length) return
-    remember('words', key, [...known, ...fresh])
+    remember('meanings', key, [...known, ...fresh])
     store.set({ words: { ...store.get().words, [key]: [...known, ...fresh] } })
   }
 
   return {
     add,
-    note({ docId, ahead }: ReaderSnapshot) {
-      const { paused, unavailable } = store.get()
-      for (const { page, paragraphs } of ahead) {
-        const key = pageKey(docId, page)
-        if (!paragraphs.length || asked.has(key)) continue
-        const saved = recall<{ term: string; meaning: string }[]>('words', key)
-        if (saved) {
-          asked.add(key)
-          add(key, saved)
-        } else if (!paused && !unavailable) load(key, paragraphs)
+    note({ docId, page, current, paragraphs }: PageText) {
+      if (docId !== book) {
+        book = docId
+        queue = createPageQueue<Job>()
       }
+      queue.focus(current)
+      const key = pageKey(docId, page)
+      if (!taken.has(key)) {
+        const saved = recall<Term[]>('meanings', key)
+        if (saved) {
+          taken.add(key)
+          add(key, saved)
+        } else queue.add(page, { key, page, paragraphs })
+      }
+      pump()
     },
   }
 }

@@ -22,6 +22,15 @@ export function stillWait(screenWords: number, msPerWord: number, ignored: boole
   return Math.min(240_000, Math.max(30_000, reading)) * (ignored ? 2 : 1)
 }
 
+/**
+ * How long a page needs before it can count as read: most of its reading time, more if it is hard.
+ * `hard` is the page's average difficulty, 0 to 1, once rated.
+ */
+export function readNeedMs(words: number, msPerWord: number, hard: number | undefined) {
+  const difficulty = 1 + ((hard ?? 0.5) - 0.5) * 0.8 // 0.6 for the easiest, 1.4 for the hardest
+  return Math.min(180_000, Math.max(6_000, words * (msPerWord || USUAL_MS_PER_WORD) * 0.6 * difficulty))
+}
+
 /** Eyes moving like reading may delay the nudge, up to twice the wait, so a false reading cannot mute it. */
 export const stillDue = (stillMs: number, wait: number, sweeps: number) =>
   stillMs >= wait && (sweeps < 2 || stillMs >= wait * 2)

@@ -21,9 +21,50 @@ export function speak(text: string) {
   stop = () => speechSynthesis.cancel()
 }
 
-export function playClip(clip: HTMLAudioElement) {
-  silence()
-  stop = () => clip.pause()
-  clip.currentTime = 0
-  return clip.play()
+/** Something to say aloud. `play` rejects when the browser won't start it unasked. */
+export type Clip = { play: (onEnd?: () => void) => Promise<void> }
+
+/** Speech made by the server. */
+export function audioClip(base64: string, mime = 'audio/mpeg'): Clip {
+  const audio = new Audio(`data:${mime};base64,${base64}`)
+  return {
+    play(onEnd) {
+      silence()
+      stop = () => audio.pause()
+      audio.currentTime = 0
+      audio.onended = onEnd ?? null
+      return audio.play()
+    },
+  }
+}
+
+// A voice installed on the device for the language: free, and the words go nowhere. Network voices are left out,
+// and so are the many novelty voices some systems list first.
+const deviceVoice = (language = 'en') => {
+  const local = speechSynthesis.getVoices().filter((v) => v.localService && v.lang.startsWith(language))
+  if (language !== 'en') return local[0]
+  return local.find((v) => v.default) ?? local.find((v) => /^(Rishi|Samantha|Daniel|Karen|Microsoft)/.test(v.name))
+}
+speechSynthesis.getVoices() // the list loads lazily; ask for it early
+
+export const hasDeviceVoice = () => Boolean(deviceVoice())
+
+/** The same, spoken by the device. Null when it has no suitable voice. */
+export function deviceClip(text: string, language?: string): Clip | null {
+  const voice = deviceVoice(language?.slice(0, 2))
+  if (!voice) return null
+  return {
+    play(onEnd) {
+      silence()
+      const line = new SpeechSynthesisUtterance(text)
+      line.voice = voice
+      line.onend = () => onEnd?.()
+      stop = () => {
+        line.onend = null
+        speechSynthesis.cancel()
+      }
+      speechSynthesis.speak(line)
+      return Promise.resolve()
+    },
+  }
 }

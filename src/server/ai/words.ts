@@ -11,7 +11,7 @@ const string = { type: 'string' }
 const item = { type: 'object', properties: { term: string, meaning: string }, required: ['term', 'meaning'], additionalProperties: false }
 const SCHEMA = {
   name: 'hard_words',
-  schema: { type: 'object', properties: { words: { type: 'array', items: item } }, required: ['words'], additionalProperties: false },
+  schema: { type: 'object', properties: { words: { type: 'array', items: item, minItems: 3 } }, required: ['words'], additionalProperties: false },
 }
 
 export async function hardWords(key: string, { paragraphs }: DifficultyRequest): Promise<Word[]> {
@@ -23,11 +23,10 @@ export async function hardWords(key: string, { paragraphs }: DifficultyRequest):
     maxTokens: 2_000, // includes reasoning tokens
     temperature: 0.2,
     schema: SCHEMA,
-    system: `The reader is learning from this page and English may be their second language. List the words \
-and short phrases they are likely to stumble on: technical terms, abbreviations, and less common English words. \
-Give ${MAX_WORDS} or fewer, hardest first. A page with any such vocabulary must have entries; return an empty \
-list only for a page written entirely in everyday words. Copy each term exactly from the text and give its \
-meaning as used here in under 15 plain words.
+    // Asking it to pick, with a minimum, matters: invited to return nothing, it did so for half of all pages.
+    system: `Pick the ${MAX_WORDS} words or short phrases in the text that a reader learning this subject, with English \
+as a second language, is most likely to stumble on. Always pick at least 3. Copy each term exactly from the text and \
+give its meaning as used here in under 15 plain words.
 ${f.rule}`,
     user: f.wrap('page', text),
   })

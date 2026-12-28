@@ -23,13 +23,35 @@ export function Ask({ snapshot, muted, controller }: Props) {
   }
   const { busy, notice, reply } = ask
   return (
-    <Glass shape="card" anchor={ask.anchor} quotes={reply?.quotes} onClose={ask.close}>
-      <header className="ask-head">
-        <span className="eyebrow">Ask about this part</span>
+    <Glass shape="card" anchor={ask.anchor} quotes={reply?.quotes} onClose={ask.close} onDrag={(y) => void ask.retarget(y)}>
+      <header className="ask-head drag-handle" title="Drag me level with another paragraph">
+        <span className="eyebrow"><span className="ask-grip" aria-hidden="true">⠿</span> Ask about this part</span>
         <button className="ask-icon" onClick={ask.close} aria-label="Close" title="Close (Esc)">
           <Icon name="close" size={16} />
         </button>
       </header>
+      {(ask.turns.length > 0 || busy) && (
+        <div className="ask-thread">
+          {ask.turns.map((turn, i) => {
+            const latest = Boolean(reply) && i === ask.turns.length - 1
+            return (
+              <div className="ask-turn" key={i} ref={latest ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}>
+                <p className="ask-mine">{turn.question === ask.turns[i - 1]?.question ? 'Dig deeper' : turn.question}</p>
+                <div className={latest ? 'ask-answer' : undefined}>
+                  <p lang={latest ? reply!.language : undefined}>{turn.answer}</p>
+                </div>
+              </div>
+            )
+          })}
+          {busy && (
+            <div className="ask-turn" ref={(el) => el?.scrollIntoView({ block: 'nearest' })}>
+              <p className="ask-mine">{ask.pending || 'Listening back…'}</p>
+              <div className="ask-wait" role="status" aria-label="Thinking"><span /><span /><span /></div>
+            </div>
+          )}
+        </div>
+      )}
+      {notice && <p className="companion-error">{notice}</p>}
       <form
         className="ask-form"
         onSubmit={(e) => {
@@ -37,7 +59,7 @@ export function Ask({ snapshot, muted, controller }: Props) {
           void ask.send()
         }}
       >
-        <input autoFocus aria-label="Your question" value={ask.question} maxLength={300} placeholder="What's unclear?" onChange={(e) => ask.setQuestion(e.target.value)} />
+        <input autoFocus aria-label="Your question" value={ask.question} maxLength={300} placeholder={reply ? 'Ask something else about it' : "What's unclear?"} onChange={(e) => ask.setQuestion(e.target.value)} />
         <button type="button" className="ask-icon" disabled={busy} onClick={() => void ask.record()} aria-label="Ask by voice" title="Ask by voice">
           <Icon name="mic" size={18} />
         </button>
@@ -51,20 +73,18 @@ export function Ask({ snapshot, muted, controller }: Props) {
           Answer in {ask.languageName}
         </label>
       )}
-      {busy && <div className="ask-wait" role="status" aria-label="Thinking"><span /><span /><span /></div>}
-      {notice && <p className="companion-error">{notice}</p>}
-      {reply && !busy && (
-        <div className="ask-answer">
-          <p lang={reply.language}>{reply.answer}</p>
-          <footer className="ask-foot">
-            {ask.clip && (
-              <button className="ask-icon" onClick={ask.replay} aria-label="Hear it again" title="Hear it again">
-                <Icon name="sound" size={16} />
-              </button>
-            )}
-            <button className="btn btn-quiet" onClick={ask.close}>Back to reading</button>
-          </footer>
-        </div>
+      {reply && (
+        <footer className="ask-foot">
+          {ask.clip && (
+            <button className="ask-icon" onClick={ask.replay} aria-label="Hear it again" title="Hear it again">
+              <Icon name="sound" size={16} />
+            </button>
+          )}
+          {!reply.refused && !reply.deeper && (
+            <button className="btn btn-primary" onClick={ask.digDeeper}>Dig deeper</button>
+          )}
+          <button className="btn btn-quiet" onClick={ask.close}>Back to reading</button>
+        </footer>
       )}
       {ask.recording && <Listening onStop={ask.stopRecording} onCancel={ask.cancelRecording} />}
     </Glass>

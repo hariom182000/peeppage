@@ -7,14 +7,14 @@ import { FaqPreview } from './FaqPreview.tsx'
 import { HowItWorks } from './HowItWorks.tsx'
 import { StoriesPreview } from './StoriesPreview.tsx'
 
-type Props = { hero: ReactNode; shelf?: ReactNode; stories?: Story[] | undefined }
+type Props = { hero: ReactNode; signedIn?: boolean; shelf?: ReactNode; stories?: Story[] | undefined }
 
-export function HomeSections({ hero, shelf, stories }: Props) {
+export function HomeSections({ hero, signedIn = false, shelf, stories }: Props) {
   return (
     <>
       {hero}
       {shelf}
-      <Classics />
+      <Classics signedIn={signedIn} />
       <HowItWorks />
       <StoriesPreview initial={stories} />
       <FaqPreview />

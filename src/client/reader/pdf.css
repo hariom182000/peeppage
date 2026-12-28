@@ -5,6 +5,7 @@
 .reader-error { color: var(--destructive-text); }
 .reader-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable; padding: 1rem 1.25rem 3rem; }
 .reader-page { position: relative; margin: 0 auto 1rem; background: var(--page); box-shadow: 0 0 0 1px var(--border), var(--shadow); }
+.read-tick { position: absolute; z-index: 1; top: .625rem; right: .625rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: color-mix(in srgb, var(--tertiary) 55%, var(--card)); color: #5a3d0c; font-size: .8125rem; font-weight: 700; }
 .reader-page canvas { display: block; width: 100%; height: 100%; filter: var(--page-filter); }
 .reader-page > div:first-child { position: absolute; inset: 0; }
 

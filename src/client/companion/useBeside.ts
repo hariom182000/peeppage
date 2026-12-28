@@ -44,5 +44,5 @@ export function useBeside(card: RefObject<HTMLElement | null>, anchor: Anchor | 
     }
   }, [card, anchor, marks])
 
-  return placed
+  return anchor ? placed : undefined // a pill must not inherit a card's place
 }

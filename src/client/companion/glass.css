@@ -30,9 +30,11 @@
 @media (prefers-reduced-motion: reduce) { .pointer-line { animation: none; } }
 
 /* The shadow is the dimming: it is clipped to the book, so the panels stay as they are. */
-.para-light { position: absolute; z-index: 1; margin: -.625rem; padding: .625rem; box-sizing: content-box; border-radius: .75rem; box-shadow: 0 0 0 200vmax rgb(32 24 16 / .42), 0 0 2rem .25rem color-mix(in srgb, var(--tertiary) 75%, transparent); pointer-events: none; animation: dim-in .5s ease both; }
-.para-line { position: absolute; z-index: 1; margin: -1px -3px; padding: 1px 3px; box-sizing: content-box; border-radius: .25rem; background: linear-gradient(90deg, color-mix(in srgb, var(--tertiary) 55%, transparent), color-mix(in srgb, var(--primary) 26%, transparent)) left / 0% 100% no-repeat; pointer-events: none; animation: mark .5s linear forwards; }
+.para-light { position: absolute; z-index: 1; margin: -.625rem; padding: .625rem; box-sizing: content-box; border-radius: .75rem; box-shadow: 0 0 0 200vmax rgb(32 24 16 / .42), 0 0 1.25rem color-mix(in srgb, var(--tertiary) 35%, transparent); pointer-events: none; animation: dim-in .5s ease both; }
+.para-line { position: absolute; z-index: 1; margin: -1px -3px; padding: 1px 3px; box-sizing: content-box; border-radius: .25rem; background: linear-gradient(90deg, color-mix(in srgb, var(--tertiary) 30%, transparent), color-mix(in srgb, var(--primary) 12%, transparent)) left / 0% 100% no-repeat; pointer-events: none; animation: mark .5s linear forwards; }
 :root[data-theme='dark'] .para-light { box-shadow: 0 0 0 200vmax rgb(0 0 0 / .55), 0 0 2rem .25rem color-mix(in srgb, var(--tertiary) 45%, transparent); }
+
+.para-light.para-unseen { box-shadow: none; }
 
 @keyframes nudge-in { from { opacity: 0; transform: translateY(1.25rem) scale(.92); } }
 @keyframes sheen { from { background-position: -100% 0; } to { background-position: 200% 0; } }

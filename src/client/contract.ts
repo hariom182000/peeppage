@@ -10,7 +10,6 @@ export type ReaderSnapshot = ReadingContext & {
   screenWords: number // words visible without scrolling
   sweeps: number // line-like eye movements in the last 10s; experimental
   pageBlocks: string[] // the page's paragraphs, shortened, for rating how hard they are
-  ahead: { page: number; paragraphs: string[] }[] // this page and the next two, for loading early
   signals: AttentionSignals
   selection?: string // text the user highlighted, if any
 }

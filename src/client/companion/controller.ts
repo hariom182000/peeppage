@@ -1,6 +1,7 @@
 // All companion state and side effects, independent of React.
+import { absence } from '../../shared/attention.ts'
 import type { ReaderSnapshot } from '../contract.ts'
-import { openMargin } from '../roomSlots.ts'
+import { announceBack, openMargin } from '../roomSlots.ts'
 import { ApiFailure } from './api.ts'
 import { createAssist } from './assist.ts'
 import { createCheckin } from './checkin.ts'
@@ -34,6 +35,15 @@ export function createController() {
   const difficulty = createDifficulty(core)
   const gate = createGate(core, checkin, assist, difficulty)
   const answer = createVoiceAnswer(core, checkin)
+
+  let away = false
+
+  /** Attention is back: drop whatever was on its way, and start the quiet time and the clocks again. */
+  function welcomeBack() {
+    if (store.get().checkin?.phase === 'loading') checkin.close()
+    core.pacing.lastInterruptAt = Date.now()
+    announceBack()
+  }
 
   function reset() {
     assist.reset()
@@ -74,15 +84,23 @@ export function createController() {
     baseline: history.baseline,
     feedback: history.respond,
 
+    notePage: words.note,
+
     setSnapshot(next: ReaderSnapshot | null) {
       if (next?.docId !== core.reading.snapshot?.docId) reset()
       if (next) {
-        const revisit = readPages(next)
+        const revisit = readPages(next, { msPerWord: history.baseline().msPerWord, hard: difficulty.pageHard(next) })
         if (revisit !== store.get().revisit) store.set({ revisit })
         // Skimming back over a page would distort the reader's pace.
         if (!revisit) history.note(next)
         difficulty.note(next)
-        words.note(next)
+        if (next.page !== core.reading.snapshot?.page) {
+          assist.leavePage(next.page)
+          if (store.get().checkin?.phase === 'done') checkin.close()
+        }
+        const gone = Boolean(absence(next.signals))
+        if (away && !gone) welcomeBack()
+        away = gone
       }
       Object.assign(core.reading, { snapshot: next, at: Date.now() })
     },

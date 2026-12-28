@@ -26,15 +26,17 @@ export function HomeHero({ current, name, onFiles }: Props) {
   )
 }
 
+const showSamples = () => document.getElementById('classics')?.scrollIntoView({ behavior: 'smooth' })
+
 function HeroActions({ current, onFiles }: Pick<Props, 'current' | 'onFiles'>) {
   if (!current) {
     return (
       <div className="actions">
-        <UploadButton className="btn btn-primary btn-large" onFiles={onFiles}>
+        <button className="btn btn-primary btn-large" onClick={showSamples}>Try a ten-minute read</button>
+        <UploadButton className="btn btn-quiet btn-large" onFiles={onFiles}>
           <Icon name="upload" size={18} />
-          Add your first PDF
+          Add your own PDF
         </UploadButton>
-        <Link className="btn btn-quiet btn-large" href="/library">My library</Link>
       </div>
     )
   }

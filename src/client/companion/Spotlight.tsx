@@ -1,5 +1,5 @@
 // Lights the paragraph a card is about: everything else dims, and a marker runs down its lines.
-import { useMemo, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Box } from '../contract.ts'
 import { findRange } from './textRanges.ts'
 
@@ -51,9 +51,17 @@ function linesToMark(page: HTMLElement, box: Box, quotes: string[]): Box[] {
 export function Spotlight({ page, box, quotes }: { page: HTMLElement; box: Box; quotes: string[] }) {
   const lines = useMemo(() => linesToMark(page, box, quotes), [page, box, quotes])
   const step = Math.min(0.5, 3 / lines.length) // one line after another, the whole paragraph within 3s
+  // Scrolled away from: stop dimming, or every page is left dark with nothing lit.
+  const light = useRef<HTMLDivElement>(null)
+  const [seen, setSeen] = useState(true)
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setSeen(entry!.isIntersecting), { root: page.closest('.reader-scroll') })
+    observer.observe(light.current!)
+    return () => observer.disconnect()
+  }, [page])
   return (
     <>
-      <div className="para-light" style={at(lines.reduce(join, box))} />
+      <div ref={light} className={seen ? 'para-light' : 'para-light para-unseen'} style={at(lines.reduce(join, box))} />
       {lines.map((line, i) => (
         <div
           key={`${quotes.join()}${i}`}

@@ -1,21 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
+import { refusal, REFUSALS } from '../../shared/guard.ts'
 import { LANGUAGES } from '../../shared/languages.ts'
-import type { AskResponse } from '../../shared/types.ts'
+import type { AskResponse, AskTurn } from '../../shared/types.ts'
 import type { ReaderSnapshot } from '../contract.ts'
 import { fetchAccount } from '../profile/accountApi.ts'
-import { onOpenAsk } from '../roomSlots.ts'
+import { onOpenAsk, passageAt } from '../roomSlots.ts'
 import { ApiFailure, api } from './api.ts'
 import type { Controller } from './controller.ts'
 import { readingContext } from './passage.ts'
 import { startRecording } from './recorder.ts'
 import type { Anchor } from './useBeside.ts'
-import { playClip, silence } from './voice.ts'
+import { audioClip, deviceClip, hasDeviceVoice, silence, type Clip } from './voice.ts'
 
 export function useAsk(snapshot: ReaderSnapshot | null, muted: boolean, controller: Controller) {
   const [asked, setAsked] = useState<{ anchor: Anchor; context: ReturnType<typeof readingContext> } | null>(null)
+  const turns = useRef<AskTurn[]>([]) // one card is one conversation: forgotten when it closes
+  const [pending, setPending] = useState('')
+  const answered = useRef(0) // in this card
+  const wasSpoken = useRef(false)
+  const aim = useRef(0) // the latest place the card was dragged to
   const [question, setQuestion] = useState('')
-  const [reply, setReply] = useState<AskResponse | null>(null)
-  const [clip, setClip] = useState<HTMLAudioElement | null>(null)
+  const [reply, setReply] = useState<(AskResponse & { question: string; deeper: boolean }) | null>(null)
+  const [clip, setClip] = useState<Clip | null>(null)
   const [busy, setBusy] = useState(false)
   const [recording, setRecording] = useState(false)
   const [notice, setNotice] = useState('')
@@ -33,14 +39,12 @@ export function useAsk(snapshot: ReaderSnapshot | null, muted: boolean, controll
     fetchAccount().then((a) => setLanguage(a.language === 'en-IN' ? '' : a.language), () => {})
   }, [])
 
-  /** Five quiet seconds after the answer is spoken, the card goes; a pointer on it keeps it. */
-  function leaveAfter(sound: HTMLAudioElement) {
-    sound.onended = () => {
-      leaving.current = window.setTimeout(function go() {
-        if (document.querySelector('.nudge:hover')) leaving.current = window.setTimeout(go, 1_000)
-        else close()
-      }, 5_000)
-    }
+  /** Five quiet seconds after a first answer is spoken, the card goes; a pointer on it keeps it. */
+  function leaveSoon() {
+    leaving.current = window.setTimeout(function go() {
+      if (document.querySelector('.nudge:hover')) leaving.current = window.setTimeout(go, 1_000)
+      else close()
+    }, 5_000)
   }
 
   function close() {
@@ -55,14 +59,36 @@ export function useAsk(snapshot: ReaderSnapshot | null, muted: boolean, controll
     setBusy(false)
     setRecording(false)
     setNotice('')
+    setPending('')
   }
 
   function open() {
     const now = latest.current
     if (!now) return
     job.current = new AbortController()
+    answered.current = 0
+    turns.current = []
     controller.setAsking(true)
     setAsked({ anchor: { page: now.page, box: now.box }, context: readingContext(now) })
+  }
+
+  /** The card was dragged level with another paragraph: ask about that one instead. */
+  async function retarget(clientY: number) {
+    if (busy) return
+    const turn = ++aim.current
+    const found = await passageAt(clientY)
+    if (!found || turn !== aim.current || job.current.signal.aborted) return
+    const { box, ...context } = found
+    setAsked((was) => {
+      if (!was || (was.anchor.page === context.page && was.anchor.box.top === box.top)) return was
+      stay()
+      silence()
+      turns.current = []
+      if (reply) setQuestion(reply.question) // one tap asks it again, about this paragraph
+      setReply(null)
+      setClip(null)
+      return { anchor: { page: context.page, box }, context }
+    })
   }
 
   useEffect(() => {
@@ -81,33 +107,45 @@ export function useAsk(snapshot: ReaderSnapshot | null, muted: boolean, controll
     }
   }, [])
 
-  function failed(error: unknown) {
+  function failed(error: unknown, sent = '') {
     if (job.current.signal.aborted) return
     setBusy(false)
+    if (sent) setQuestion(sent) // nothing typed is lost
+    setPending('')
     const spent = error instanceof ApiFailure && error.status === 429
     setNotice(spent ? "You've used today's questions. Keep reading; more tomorrow." : "Couldn't get an answer. Try again?")
   }
 
-  async function send(text = question, spoken = false) {
+  async function send(text = question, spoken = false, deeper = false) {
     if (!asked || !text.trim()) return
     const { signal } = job.current
     stay()
     silence()
+    wasSpoken.current = spoken
     setBusy(true)
     setNotice('')
+    setReply(null)
+    setPending(text)
+    setQuestion('')
     try {
-      const voice = !muted && (spoken || native) // a typed question in English is answered quietly
-      const next = await api.ask({ ...asked.context, question: text, language: native ? language : undefined, voice }, signal)
+      const aloud = !muted && (spoken || native) // a typed question in English is answered quietly
+      const onDevice = aloud && !native && hasDeviceVoice()
+      const refused = refusal(text)
+      const next: AskResponse = refused
+        ? { answer: REFUSALS[refused], quotes: [], language: 'en-IN', audioBase64: null, refused: true }
+        : await api.ask({ ...asked.context, question: text, history: turns.current.slice(-4), deeper, language: native ? language : undefined, voice: aloud && !onDevice }, signal)
       if (signal.aborted) return
-      const sound = next.audioBase64 ? new Audio(`data:audio/mpeg;base64,${next.audioBase64}`) : null
-      setReply(next)
+      const sound = next.audioBase64 ? audioClip(next.audioBase64) : onDevice ? deviceClip(next.answer) : null
+      turns.current.push({ question: text, answer: next.answer })
+      setPending('')
+      setReply({ ...next, question: text, deeper })
       setClip(sound)
       setBusy(false)
-      if (!sound) return
-      leaveAfter(sound)
-      playClip(sound).catch(() => {})
+      if (!sound) return void answered.current++
+      const first = ++answered.current === 1 // after a follow-up it is a conversation: stay
+      sound.play(first ? leaveSoon : undefined).catch(() => {})
     } catch (error) {
-      failed(error)
+      failed(error, text)
     }
   }
 
@@ -152,10 +190,11 @@ export function useAsk(snapshot: ReaderSnapshot | null, muted: boolean, controll
       stay() // typing the next question
       setQuestion(text)
     }, record, stopRecording: () => stop.current(),
-    reply, clip, busy, recording, notice, language, languageName: language ? LANGUAGES[language as keyof typeof LANGUAGES] : '',
+    reply, clip, busy, pending, retarget, turns: turns.current,
+    digDeeper: () => reply && void send(reply.question, wasSpoken.current, true), recording, notice, language, languageName: language ? LANGUAGES[language as keyof typeof LANGUAGES] : '',
     native, setNative, replay: () => {
       stay()
-      if (clip) void playClip(clip).catch(() => {})
+      if (clip) void clip.play().catch(() => {})
     },
   }
 }

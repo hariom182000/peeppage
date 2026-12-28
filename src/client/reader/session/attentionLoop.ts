@@ -30,7 +30,7 @@ type Options = {
 
 const IDLE_MS = 90_000
 const TICK_MS = 500
-const EMIT_MS = 2_000
+const EMIT_MS = 1_000
 const INPUT_EVENTS = ['pointermove', 'keydown', 'wheel', 'touchstart', 'pointerdown']
 
 export function startAttentionLoop(options: Options) {

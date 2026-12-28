@@ -45,7 +45,7 @@ export function Nudge({ state, snapshot, controller }: Props) {
     }
   }, [stuck, assist.stuck])
   const away = snapshot && !paused && !checkin && !ownQuestion && !revisit ? absence(snapshot.signals) : null
-  const { called, answer } = useCallOut(away, muted, controller.noteNudge)
+  const { called, answer } = useCallOut(away, Boolean(snapshot) && !absence(snapshot!.signals), muted, controller.noteNudge)
   const quiet = Boolean(snapshot) && !revisit && !paused && !checkin && !card && !called && !stuck && !ownQuestion
   const { skimming, clear: clearSkim } = useSkimming(quiet)
   const wait = () => {
@@ -88,7 +88,8 @@ export function Nudge({ state, snapshot, controller }: Props) {
 
   const asking = checkin && ASKING.includes(checkin.phase) ? checkin : null
   // Whatever appears lights the paragraph it came up on. Not while skimming: that one is scrolling away.
-  const subject = called || asking?.question || note || (stuck && assist.stuck) || (still && 'still')
+  // A page that has not moved points at no paragraph, so that nudge lights none.
+  const subject = called || asking?.question || note || (stuck && assist.stuck)
   const anchor = useAnchor(subject || null, snapshot)
   if (ownQuestion || revisit) return null
 
@@ -149,7 +150,7 @@ export function Nudge({ state, snapshot, controller }: Props) {
   }
   if (!still) return null
   return (
-    <Glass shape="pill" anchor={anchor} onClose={clear}>
+    <Glass shape="pill" onClose={clear}>
       {head('still')}
       {verdict('still', clear, "I'm reading", 'Not now')}
       {!unavailable && (

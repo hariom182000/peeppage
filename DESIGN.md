@@ -18,6 +18,7 @@ Read this before changing any screen. `pnpm run check` guards the ones marked (t
 - The footer stays small. FAQ and stories are home page sections.
 - A shelf book always opens the reading page, never a file picker (tested).
 - Sample reviews are always labelled as samples.
+- Sample books open in one tap, need an account, and call the model only when the reader asks (tested).
 - The camera is never started before the reader has agreed (tested).
 - The same voice prompt is not spoken unasked again for ten minutes, and two never play at once.
 - The reading page keeps the shelf and margin beside the book; each can be hidden, and both stay uncluttered.

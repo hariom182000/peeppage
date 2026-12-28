@@ -4,13 +4,13 @@ import { api } from './api.ts'
 import { type Core, isVisible } from './core.ts'
 import { createJobSlot, type Job } from './job.ts'
 import { TIMING } from './schedule.ts'
-import { playClip, silence, takeVoiceTurn } from './voice.ts'
+import { audioClip, deviceClip, hasDeviceVoice, silence, takeVoiceTurn, type Clip } from './voice.ts'
 import type { Checkin } from './types.ts'
 
 export type CheckinSession = {
   job: Job // aborting it also releases the microphone
   context: ReadingContext
-  audio: HTMLAudioElement | null
+  audio: Clip | null
   askingSince: number
   stopRecording?: () => void
 }
@@ -41,7 +41,7 @@ export function createCheckin({ store, pacing, switchedOff }: Core) {
     const settle = (needsPlay: boolean) => {
       if (!current.job.isStale()) update({ needsPlay })
     }
-    playClip(current.audio).then(
+    current.audio.play().then(
       () => settle(false),
       () => settle(true),
     )
@@ -60,10 +60,12 @@ export function createCheckin({ store, pacing, switchedOff }: Core) {
     session = current
     store.set({ checkin: newCheckin })
     try {
-      const reply = await api.question({ ...context, voice: !store.get().muted }, current.job.signal)
+      // An English book is read out by the device; the server speaks only for Indian scripts.
+      const onDevice = hasDeviceVoice() && !/[\u0900-\u0D7F]/.test(context.activeBlock)
+      const reply = await api.question({ ...context, voice: !store.get().muted && !onDevice }, current.job.signal)
       if (current.job.isStale()) return
       const { question, audioBase64, audioMime } = reply
-      if (audioBase64) current.audio = new Audio(`data:${audioMime};base64,${audioBase64}`)
+      current.audio = audioBase64 ? audioClip(audioBase64, audioMime) : onDevice ? deviceClip(question) : null
       const hasAudio = current.audio !== null
       const autoplay = hasAudio && !store.get().muted && isVisible() && takeVoiceTurn(question)
       current.askingSince = Date.now()

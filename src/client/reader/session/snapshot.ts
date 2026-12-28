@@ -45,13 +45,6 @@ export function createSnapshotEmitter(options: Options) {
     const pageWidth = root.querySelector(`[data-page="${ref.page}"]`)?.clientWidth ?? 0
     const sweeps = source === 'gaze' ? gaze.current!.sweeps((block.right - block.left) * pageWidth) : 0
     const screenWords = locator.screenWords()
-    const ahead = await Promise.all(
-      [ref.page, ref.page + 1, ref.page + 2].map(async (page) => ({
-        page,
-        // Past the last page there is nothing to load.
-        paragraphs: (await blocks.load(page).catch(() => [])).slice(0, 20).map((b) => b.text.slice(0, 600)),
-      })),
-    )
     const priorText = await buildPriorText(ref.page, async (n) =>
       (await blocks.load(n)).map((b) => b.text).join('\n\n'),
     )
@@ -63,7 +56,6 @@ export function createSnapshotEmitter(options: Options) {
       box: { left: block.left, top: block.top, right: block.right, bottom: block.bottom },
       screenWords,
       sweeps,
-      ahead,
       pageBlocks: blocks.get(ref.page)!.slice(0, 20).map((b) => b.text.slice(0, 600)),
       activeBlock: block.text.slice(0, BLOCK_CAP),
       priorText,

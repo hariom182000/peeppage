@@ -17,6 +17,7 @@ export function Home({ library, user }: { library: Library; user: User }) {
       {/* All at once: sections drawn before the books arrive would jump down the page. */}
       {loaded && (
         <HomeSections
+          signedIn
           hero={<HomeHero current={books[0]} name={user.name} onFiles={upload} />}
           shelf={books.length > 0 && <ShelfRow books={books} />}
         />

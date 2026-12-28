@@ -11,7 +11,7 @@ export async function extractBlocks(doc: PdfDoc, n: number): Promise<Block[]> {
   const viewport = page.getViewport({ scale: 1 })
   const content = await page.getTextContent()
   const items = content.items.filter((i) => 'str' in i) as TextItem[]
-  return groupParagraphs(items).map(({ text, box }) => {
+  const blocks = groupParagraphs(items).map(({ text, box }) => {
     const [ax, ay] = viewport.convertToViewportPoint(box[0], box[1]) as number[]
     const [bx, by] = viewport.convertToViewportPoint(box[2], box[3]) as number[]
     return {
@@ -22,7 +22,11 @@ export async function extractBlocks(doc: PdfDoc, n: number): Promise<Block[]> {
       bottom: Math.max(ay!, by!) / viewport.height,
     }
   })
+  return blocks.filter((block) => !isMargin(block))
 }
+
+/** A running head, page number or publisher's line: short, and hard against the top or bottom edge. */
+const isMargin = ({ text, top, bottom }: Block) => text.split(/\s+/).length <= 15 && (bottom <= 0.085 || top >= 0.915)
 
 /** Index of the block closest to a point given in page fractions, or -1 for a page without text. */
 export function nearestBlock(blocks: Block[], x: number, y: number): number {

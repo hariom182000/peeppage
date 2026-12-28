@@ -2,7 +2,7 @@
 import type { AttentionSignals } from './types.ts'
 
 export const EYES_CLOSED_MS = 4_000 // much longer than a blink
-export const HEAD_AWAY_MS = 10_000 // longer than a glance at a notebook or phone
+export const HEAD_AWAY_MS = 6_000 // longer than a glance at a notebook or phone
 export const GONE_MS = 120_000 // past this the reader has left, so stay quiet
 export const YAWNS = 2 // within five minutes
 export const DROWSY_SHARE = 0.2 // of the last minute with eyes shut
@@ -10,7 +10,7 @@ export const DROWSY_SHARE = 0.2 // of the last minute with eyes shut
 type Signs = Pick<AttentionSignals, 'eyesClosedMs' | 'headAwayMs' | 'yawns' | 'eyesClosedShare'> &
   Partial<Pick<AttentionSignals, 'outOfViewMs' | 'lookAwayMs'>>
 
-export const LOOKED_AWAY_MS = 8_000 // gaze off the page with the head still
+export const LOOKED_AWAY_MS = 5_000 // gaze off the page with the head still
 
 /** Why the reader is not looking at all, or null. These get a call, not a question about the text. */
 export function absence(signs: Signs): string | null {

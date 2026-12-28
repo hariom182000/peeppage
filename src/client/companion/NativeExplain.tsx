@@ -1,19 +1,27 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LANGUAGES } from '../../shared/languages.ts'
 import type { ReaderSnapshot } from '../contract.ts'
 import { fetchAccount } from '../profile/accountApi.ts'
 import { api } from './api.ts'
 import { cleanSelection, readingContext } from './passage.ts'
-import { playClip, silence } from './voice.ts'
+import { audioClip, deviceClip, silence, type Clip } from './voice.ts'
 
 /** "Explain in <your language>", for the highlighted words or else the current passage. */
 export function NativeExplain({ snapshot, muted }: { snapshot: ReaderSnapshot | null; muted: boolean }) {
   const [language, setLanguage] = useState<string>()
-  const [answer, setAnswer] = useState<{ busy: boolean; text: string; clip?: HTMLAudioElement }>({ busy: false, text: '' })
+  const asked = useRef(0) // a reply for a page left behind is dropped
+  const [answer, setAnswer] = useState<{ busy: boolean; text: string; clip?: Clip }>({ busy: false, text: '' })
   useEffect(() => {
     fetchAccount().then((a) => setLanguage(a.language), () => setLanguage(''))
     return silence // leaving the book stops the reading
   }, [])
+
+  // An explanation belongs to its page: turning away clears it and stops the reading.
+  useEffect(() => {
+    asked.current++
+    silence()
+    setAnswer({ busy: false, text: '' })
+  }, [snapshot?.page])
 
   if (language === undefined) return null
   if (!language) {
@@ -26,11 +34,13 @@ export function NativeExplain({ snapshot, muted }: { snapshot: ReaderSnapshot | 
     setAnswer({ busy: true, text: '' })
     const selection = cleanSelection(snapshot.selection) || undefined
     try {
+      const turn = ++asked.current
       const reply = await api.explain({ ...readingContext(snapshot), selection, language: code })
-      const clip = reply.audioBase64 ? new Audio(`data:audio/mpeg;base64,${reply.audioBase64}`) : undefined
+      if (turn !== asked.current) return
+      const clip = reply.audioBase64 ? audioClip(reply.audioBase64) : (deviceClip(reply.text, code) ?? undefined)
       setAnswer({ busy: false, text: reply.text, clip })
       // A browser may refuse to start sound this long after the click; "Hear it again" still works.
-      if (clip && !muted) playClip(clip).catch(() => {})
+      if (clip && !muted) clip.play().catch(() => {})
     } catch {
       setAnswer({ busy: false, text: "Couldn't explain that just now. Try again." })
     }
@@ -51,9 +61,10 @@ export function NativeExplain({ snapshot, muted }: { snapshot: ReaderSnapshot | 
       {answer.text && (
         <article className="companion-card">
           <p lang={language}>{answer.text}</p>
+          {!answer.clip && !answer.busy && <p className="companion-note">No voice for this one, so here it is in writing.</p>}
           {answer.clip && (
             <div className="companion-actions">
-              <button onClick={() => void playClip(answer.clip!).catch(() => {})}>Hear it again</button>
+              <button onClick={() => void answer.clip!.play().catch(() => {})}>Hear it again</button>
               <button onClick={silence}>Stop</button>
             </div>
           )}
