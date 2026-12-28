@@ -1,20 +1,13 @@
 import type { Story } from '../../shared/types.ts'
-import { Classics } from './Classics.tsx'
 import { ClosingCta } from './ClosingCta.tsx'
-import { FaqPreview } from './FaqPreview.tsx'
-import { HowItWorks } from './HowItWorks.tsx'
+import { HomeSections } from './HomeSections.tsx'
 import { LandingHero } from './LandingHero.tsx'
-import { StoriesPreview } from './StoriesPreview.tsx'
 
-/** The public home page. */
+/** The public home page: the shared layout, plus an invitation to sign up. */
 export function Landing({ stories }: { stories: Story[] | undefined }) {
   return (
     <>
-      <LandingHero />
-      <Classics />
-      <HowItWorks />
-      <StoriesPreview initial={stories} />
-      <FaqPreview />
+      <HomeSections hero={<LandingHero />} stories={stories} />
       <ClosingCta />
     </>
   )

@@ -15,6 +15,58 @@ const statements = [
     phone TEXT NOT NULL,
     age INTEGER NOT NULL
   )`,
+  // Its own table, so adding it needs no migration of existing profiles.
+  `CREATE TABLE IF NOT EXISTS preferences (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    language TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS consents (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    camera INTEGER NOT NULL,
+    history INTEGER NOT NULL,
+    agreed_at INTEGER NOT NULL
+  )`,
+  // AI calls counted per reader and for everyone together, to cap what the Sarvam key can spend.
+  `CREATE TABLE IF NOT EXISTS ai_usage (
+    scope TEXT NOT NULL,
+    period TEXT NOT NULL,
+    calls INTEGER NOT NULL,
+    PRIMARY KEY (scope, period)
+  )`,
+  // Reading history: numbers only, never book text or images.
+  `CREATE TABLE IF NOT EXISTS reading_sessions (
+    id TEXT NOT NULL,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    doc_id TEXT NOT NULL,
+    started_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    source TEXT NOT NULL,
+    active_ms INTEGER NOT NULL,
+    yawns INTEGER NOT NULL,
+    eyes_closed INTEGER NOT NULL,
+    looked_away INTEGER NOT NULL,
+    PRIMARY KEY (user_id, id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS paragraph_reads (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    session_id TEXT NOT NULL,
+    doc_id TEXT NOT NULL,
+    page INTEGER NOT NULL,
+    block INTEGER NOT NULL,
+    words INTEGER NOT NULL,
+    ms INTEGER NOT NULL,
+    rereads INTEGER NOT NULL,
+    PRIMARY KEY (user_id, session_id, page, block)
+  )`,
+  `CREATE TABLE IF NOT EXISTS nudges (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    session_id TEXT NOT NULL,
+    doc_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    response TEXT NOT NULL,
+    at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS nudges_book ON nudges(user_id, doc_id, kind, at)`,
   `CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY,
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

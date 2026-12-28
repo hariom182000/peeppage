@@ -12,7 +12,7 @@ const rules: Record<FieldName, (value: string) => string> = {
   phone: (v) => (/^\+?\d{7,15}$/.test(cleanPhone(v)) ? '' : 'Use 7 to 15 digits, with an optional +.'),
   age: (v) => {
     const age = Number(v)
-    return Number.isInteger(age) && age >= 13 && age <= 120 ? '' : 'You need to be 13 or older.'
+    return Number.isInteger(age) && age >= 18 && age <= 120 ? '' : 'You need to be 18 or older.'
   },
   password: (v) => (v.length >= 8 ? '' : 'Use at least 8 characters.'),
 }

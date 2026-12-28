@@ -52,6 +52,12 @@ Canonical URLs, `robots.txt` and `sitemap.xml` use the origin of the request.
 `public/pdfjs`, `public/mediapipe` and `public/vendor` are generated: `scripts/copy-assets.mjs` copies them from
 `node_modules` before `dev`, `build` and `deploy` (or run `pnpm run assets`). Don't edit them.
 
+## Checks
+
+`pnpm run check` type-checks and then runs `scripts/smoke.mjs`, which clicks through the front-end preview in
+headless Chrome. `pnpm run deploy:demo` will not publish if it fails. It does not cover the backend, eye
+tracking or AI help. Design rules are in `DESIGN.md`.
+
 ## Structure
 
 ```txt
@@ -82,3 +88,12 @@ src/
 ```
 
 AI features need `SARVAM_API_KEY=...` in `.dev.vars`.
+
+## Privacy, limits and licence
+
+- Privacy policy: `src/client/site/PrivacyPage.tsx` (a draft; needs legal review and a contact address).
+- AI spending caps, one per kind of model: `LIMITS` in `src/server/ai/budget.ts`.
+- When to step in is decided in the browser (`src/client/companion/schedule.ts`); the decision model only
+  rates how hard each page's paragraphs are.
+- Licence: GPL-3.0-or-later (`LICENSE`), as required by WebGazer. Anyone you give the app to must be able to
+  get its source.

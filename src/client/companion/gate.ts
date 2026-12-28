@@ -1,74 +1,52 @@
-// Asks the server whether now is a good moment to step in, and does what it says.
-import type { TriggerAction } from '../../shared/types.ts'
-import type { ReaderSnapshot } from '../contract.ts'
-import { api } from './api.ts'
+// Watches for a moment to step in, and does what the rules say.
 import type { AssistFlow } from './assist.ts'
 import type { CheckinFlow } from './checkin.ts'
 import { type Core, isVisible } from './core.ts'
-import { createJobSlot } from './job.ts'
+import type { Difficulty } from './difficulty.ts'
 import { cleanSelection, readingContext } from './passage.ts'
-import { TIMING, shouldAskGate } from './schedule.ts'
+import { TIMING, nextStep } from './schedule.ts'
 
-export function createGate(core: Core, checkin: CheckinFlow, assist: AssistFlow) {
-  const { store, reading, pacing, switchedOff } = core
-  const jobs = createJobSlot()
-  let lastRequestAt = 0
-  let failures = 0
-
-  function act(action: TriggerAction, askedPage: number) {
-    // The reader may have moved on, paused or left while we waited.
-    const latest = reading.snapshot
-    if (!latest || latest.page !== askedPage || store.get().paused || !isVisible()) return
-    if (action === 'voice_check_in') {
-      pacing.lastInterruptAt = Date.now()
-      void checkin.start(readingContext(latest))
-    } else if (action === 'left_panel_assist' && !assist.isBusy()) {
-      pacing.lastInterruptAt = Date.now()
-      pacing.cooldownUntil = Date.now() + TIMING.afterAssistMs
-      // A finished check-in card would otherwise push the new cards out of view.
-      if (store.get().checkin?.phase === 'done') checkin.close()
-      void assist.load(readingContext(latest), cleanSelection(latest.selection), false)
-    }
-  }
-
-  async function ask({ signals, page, activeBlock }: ReaderSnapshot) {
-    const job = jobs.start()
-    lastRequestAt = Date.now()
-    try {
-      const msSinceLastInterrupt = Date.now() - pacing.lastInterruptAt
-      const request = { signals: { ...signals, msSinceLastInterrupt }, page, activeBlock }
-      const reply = await api.gate(request, job.signal)
-      if (job.isStale()) return
-      job.finish()
-      failures = 0
-      act(reply.action, page)
-    } catch (error) {
-      if (job.isStale()) return
-      job.finish()
-      if (!switchedOff(error)) failures += 1
-    }
-  }
+export function createGate(core: Core, checkin: CheckinFlow, assist: AssistFlow, difficulty: Difficulty) {
+  const { store, reading, pacing, history } = core
+  const helped = new Set<string>() // paragraphs already offered help
+  const askedAbout = new Map<string, number>() // when each sign last raised a question
 
   function tick() {
     const { snapshot } = reading
     if (!snapshot) return
     const { paused, unavailable } = store.get()
-    const ready = shouldAskGate({
+    const { msPerWord, ignored } = history.baseline()
+    const step = nextStep({
       now: Date.now(),
-      hasText: snapshot.activeBlock.trim() !== '',
+      text: snapshot.activeBlock,
       snapshotAt: reading.at,
       visible: isVisible(),
       paused,
       unavailable,
-      checkinActive: checkin.isActive(),
-      inFlight: jobs.isBusy(),
+      checkinActive: checkin.isActive() || store.get().asking || store.get().revisit,
       cooldownUntil: pacing.cooldownUntil,
-      lastRequestAt,
-      failures,
-      signals: snapshot.signals,
+      lastInterruptAt: pacing.lastInterruptAt,
+      signals: { ...snapshot.signals, usualMsPerWord: msPerWord },
+      hard: difficulty.hard(snapshot),
+      ignoresHelp: ignored.help,
     })
-    if (ready) void ask(snapshot)
+    if (!step) return
+
+    if (step.action === 'left_panel_assist' && (assist.isBusy() || helped.has(snapshot.activeBlock))) return
+    const asked = askedAbout.get(step.reason) ?? -Infinity
+    if (step.action === 'voice_check_in' && Date.now() - asked < TIMING.sameSignMs) return
+    askedAbout.set(step.reason, Date.now())
+    console.info('[gate]', step.action, step.reason, snapshot.signals)
+    pacing.lastInterruptAt = Date.now()
+    store.set({ reason: step.reason })
+    if (step.action === 'voice_check_in') return void checkin.start(readingContext(snapshot))
+
+    helped.add(snapshot.activeBlock)
+    pacing.cooldownUntil = Date.now() + TIMING.afterAssistMs
+    // A finished check-in card would otherwise push the new cards out of view.
+    if (store.get().checkin?.phase === 'done') checkin.close()
+    void assist.load(readingContext(snapshot), cleanSelection(snapshot.selection), false)
   }
 
-  return { tick, cancel: jobs.cancel }
+  return { tick }
 }

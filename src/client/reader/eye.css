@@ -1,15 +1,4 @@
 /* Eye tracking: header pill, side card, camera prompt, calibration and failure notice. */
-.eye-pill { display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; padding: 0 .875rem; border: 1px dashed var(--input); border-radius: 999px; background: none; font-size: .75rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
-.eye-pill-on { border: 1px solid var(--border); background: var(--secondary); }
-.eye-pill-on svg { color: var(--primary-text); }
-.focus-card { display: flex; flex: none; flex-direction: column; gap: .625rem; margin-top: auto; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
-.focus-head { display: flex; align-items: center; gap: .5rem; }
-.focus-head svg { color: var(--primary-text); }
-.focus-head strong { margin-right: auto; font: 1.05rem var(--font-heading); }
-.focus-state { font-size: .75rem; font-weight: 700; color: var(--muted-foreground); }
-.focus-card p { font-size: .75rem; line-height: 1.6; color: var(--muted-foreground); }
-.focus-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.focus-actions .btn { flex: 1; min-height: 2.25rem; padding: 0 .75rem; font-size: .75rem; }
 .eye-veil, .calibration { position: fixed; inset: 0; z-index: 1000; }
 .eye-veil { display: grid; place-items: center; padding: 1.25rem; background: color-mix(in srgb, var(--ink) 88%, transparent); }
 .eye-card { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: min(100%, 28rem); padding: 2.5rem 2rem; border-radius: var(--radius); background: var(--card); text-align: center; line-height: 1.6; animation: rise .4s ease both; }
@@ -29,3 +18,8 @@
 #webgazerVideoContainer { z-index: 1001; top: calc(70% - 90px) !important; left: calc(50% - 120px) !important; pointer-events: none; }
 @keyframes ripple { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 45%, transparent); } to { box-shadow: 0 0 0 22px transparent; } }
 @keyframes breathe { 50% { opacity: .45; } }
+.consent-check { display: flex; gap: .625rem; align-items: flex-start; text-align: left; font-size: .875rem; }
+
+.eye-dot { position: relative; }
+.eye-dot-on { background: var(--secondary); }
+.eye-dot-on::after { content: ''; position: absolute; top: .25rem; right: .25rem; width: .5rem; height: .5rem; border-radius: 50%; background: var(--primary); }

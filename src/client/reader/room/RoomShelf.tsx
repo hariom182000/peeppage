@@ -6,22 +6,29 @@ import { Icon } from '../../ui/icons.tsx'
 import { UploadButton } from '../../ui/UploadButton.tsx'
 
 type Props = {
+  open: boolean
   library: Library
   bookKey: string
-  email: string
   onOpen: (key: string) => void
   onFiles: (files: File[]) => void
+  email: string
   onLogout: () => void
+  onClose: () => void
 }
 
-export function RoomShelf({ library, bookKey, email, onOpen, onFiles, onLogout }: Props) {
+export function RoomShelf({ open, library, bookKey, onOpen, onFiles, email, onLogout, onClose }: Props) {
   return (
-    <aside className="room-shelf">
+    <aside className={open ? 'room-shelf room-shelf-open' : 'room-shelf'}>
       <div className="room-shelf-head">
         <h2><Link href="/library" title="Open my library">Your shelf</Link></h2>
-        <UploadButton className="icon-btn icon-btn-primary" onFiles={onFiles} label="Upload PDF">
-          <Icon name="upload" size={16} />
-        </UploadButton>
+        <div className="room-shelf-tools">
+          <UploadButton className="icon-btn icon-btn-primary" onFiles={onFiles} label="Upload PDF">
+            <Icon name="upload" size={16} />
+          </UploadButton>
+          <button className="icon-btn" onClick={onClose} aria-label="Hide shelf" title="Hide shelf">
+            <Icon name="left" size={16} />
+          </button>
+        </div>
       </div>
       <nav>
         {library.books.filter((b) => b.key).map((b) => (

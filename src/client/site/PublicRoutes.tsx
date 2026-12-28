@@ -6,6 +6,7 @@ import { isPrivate } from '../router/routes.ts'
 import { FaqPage } from './FaqPage.tsx'
 import { Landing } from './Landing.tsx'
 import { NotFound } from './NotFound.tsx'
+import { PrivacyPage } from './PrivacyPage.tsx'
 import { PublicFrame } from './PublicFrame.tsx'
 import { StoriesPage } from './StoriesPage.tsx'
 
@@ -25,6 +26,7 @@ export function PublicRoutes({ viewer, stories, onSignedIn = () => {}, onLogout 
   const page =
     path === '/' ? <Landing stories={stories} />
     : path === '/faq' ? <FaqPage />
+    : path === '/privacy' ? <PrivacyPage />
     : path === '/stories' ? <StoriesPage viewer={viewer} stories={stories} />
     : <NotFound />
   return <PublicFrame viewer={viewer} onLogout={onLogout}>{page}</PublicFrame>

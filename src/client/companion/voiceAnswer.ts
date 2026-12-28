@@ -1,6 +1,7 @@
 // Records the spoken answer to a check-in and sends it for feedback.
+import { openMargin } from '../roomSlots.ts'
 import type { CheckinFlow, CheckinSession } from './checkin.ts'
-import { api } from './api.ts'
+import { ApiFailure, api } from './api.ts'
 import type { Core } from './core.ts'
 import { startRecording } from './recorder.ts'
 import { TIMING } from './schedule.ts'
@@ -17,9 +18,11 @@ export function createVoiceAnswer({ store, pacing, switchedOff }: Core, checkin:
       pacing.cooldownUntil = Date.now() + TIMING.afterCheckinMs
       pacing.lastInterruptAt = Date.now()
       checkin.update({ phase: 'done', transcript: reply.transcript, feedback: reply.feedback })
+      openMargin() // the reply is read there
     } catch (error) {
       if (current.job.isStale() || switchedOff(error)) return
-      checkin.retry(current, "Couldn't send your answer. Try again?")
+      const spent = error instanceof ApiFailure && error.status === 429
+      checkin.retry(current, spent ? 'No more voice answers for now.' : "Couldn't send your answer. Try again?")
     }
   }
 

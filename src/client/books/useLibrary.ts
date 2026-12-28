@@ -1,3 +1,4 @@
+import { forgetBook } from '../pageStore.ts'
 import { useCallback, useEffect, useState } from 'react'
 import type { BookProgress } from '../../shared/types.ts'
 import { listLocal, removeLocal, type LocalBook } from '../reader/storage/books.ts'
@@ -53,6 +54,7 @@ export function useLibrary(owner: string) {
         if (progress) await deleteProgress(book.docId)
         if (file && book.key) {
           await removeLocal(book.key)
+          forgetBook(book.docId)
         }
       } catch {
         setMessage(`Couldn't remove ${book.title}. Check your connection and try again.`)

@@ -28,3 +28,5 @@ Run `npx hono --help` first, and use the CLI instead of a dev server.
 Fetch https://hono.dev/llms.txt to find the page, then fetch it with the `Accept: text/markdown` header, for example `curl -H "Accept: text/markdown" https://hono.dev/docs/guides/best-practices`.
 
 For Cloudflare (bindings, the `cf` CLI, Workers APIs), start from https://developers.cloudflare.com/llms.txt; its pages also serve markdown with `Accept: text/markdown`.
+
+Before changing any screen read `DESIGN.md`, and run `pnpm run check` before saying it works.

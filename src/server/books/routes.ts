@@ -1,6 +1,7 @@
 // requireUser is applied to /api/books/* in src/index.ts and also ensures the schema exists.
 import { Hono } from 'hono'
 import type { AppEnv } from '../env.ts'
+import { forget } from '../history/repository.ts'
 import { fail, limitBody, readJson } from '../http.ts'
 import { isDocId, parseBook } from './input.ts'
 import { deleteBook, findBook, listBooks, saveBook } from './repository.ts'
@@ -24,5 +25,6 @@ books.put('/:docId', limitBody(8192), async (c) => {
 
 books.delete('/:docId', async (c) => {
   await deleteBook(c.env.DB, c.var.userId, c.req.param('docId'))
+  await forget(c.env.DB, c.var.userId, c.req.param('docId'))
   return c.json({ ok: true })
 })

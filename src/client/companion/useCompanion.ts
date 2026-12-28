@@ -9,7 +9,9 @@ export function useCompanion(snapshot: ReaderSnapshot | null) {
 
   useEffect(() => {
     const timer = setInterval(controller.tick, TIMING.tickMs)
+    addEventListener('pagehide', controller.saveHistory)
     return () => {
+      removeEventListener('pagehide', controller.saveHistory)
       clearInterval(timer)
       controller.dispose()
     }

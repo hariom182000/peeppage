@@ -7,6 +7,7 @@ import type { Focus } from './focus.ts'
 import type { Locator } from './locator.ts'
 import type { Position } from './pageScroll.ts'
 import type { Progress } from './progress.ts'
+import type { Vitals } from './vitals.ts'
 import type { createTracker } from './tracker.ts'
 
 export type Status = { page: number; noText: boolean; source: 'gaze' | 'scroll' }
@@ -15,6 +16,7 @@ type Options = {
   root: HTMLElement
   tracker: ReturnType<typeof createTracker>
   blocks: BlockIndex
+  vitals: Vitals
   locator: Locator
   focus: Focus
   gaze: RefObject<Gaze | null>
@@ -32,7 +34,7 @@ const EMIT_MS = 2_000
 const INPUT_EVENTS = ['pointermove', 'keydown', 'wheel', 'touchstart', 'pointerdown']
 
 export function startAttentionLoop(options: Options) {
-  const { root, tracker, blocks, locator, focus, gaze, position, progress, signal } = options
+  const { root, tracker, vitals, blocks, locator, focus, gaze, position, progress, signal } = options
   let lastInput = performance.now()
   let lastTick = lastInput
   let lastEmit = lastInput
@@ -61,7 +63,8 @@ export function startAttentionLoop(options: Options) {
     if (document.visibilityState !== 'visible') return
     const reading = gaze.current?.read(root.getBoundingClientRect()) ?? { kind: 'unavailable' as const }
     const offPage = reading.kind === 'away'
-    const active = !offPage && (reading.kind === 'on' || now - lastInput < IDLE_MS)
+    const { headAway, shut } = vitals.update(gaze.current?.face(), dt)
+    const active = !offPage && !headAway && !shut && (reading.kind === 'on' || now - lastInput < IDLE_MS)
     tracker.update({ dt, block: currentBlock(reading), active, offPage })
     if (active) progress.addReadingTime(dt / 1000)
 

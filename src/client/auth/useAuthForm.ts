@@ -8,6 +8,7 @@ export function useAuthForm(mode: AuthMode, onSignedIn: (user: User) => void) {
   const [values, setValues] = useState<Values>(EMPTY)
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({})
   const [remember, setRemember] = useState(false)
+  const [agreed, setAgreed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const signup = mode === 'signup'
@@ -32,10 +33,11 @@ export function useAuthForm(mode: AuthMode, onSignedIn: (user: User) => void) {
     if (signup && !allValid(values)) {
       return setTouched({ name: true, email: true, phone: true, age: true, password: true })
     }
+    if (signup && !agreed) return setError('Please accept the privacy policy.')
     setBusy(true)
     setError('')
     const { email, password, name, phone, age } = values
-    const profile = signup ? { name: name.trim(), phone: cleanPhone(phone), age: Number(age) } : {}
+    const profile = signup ? { name: name.trim(), phone: cleanPhone(phone), age: Number(age), agreed } : {}
     try {
       onSignedIn(await authenticate(mode, { email, password, remember, ...profile }))
     } catch (e) {
@@ -44,7 +46,7 @@ export function useAuthForm(mode: AuthMode, onSignedIn: (user: User) => void) {
     }
   }
 
-  return { signup, field, remember, setRemember, busy, error, switchMode, submit }
+  return { signup, agreed, setAgreed, field, remember, setRemember, busy, error, switchMode, submit }
 }
 
 export type AuthForm = ReturnType<typeof useAuthForm>

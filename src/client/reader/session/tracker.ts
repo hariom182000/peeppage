@@ -16,10 +16,10 @@ const SETTLE_MS = 800
 export function createTracker() {
   const visited = new Set<number>()
   const regressions = new Map<number, number>()
+  const spent = new Map<number, number>() // total per paragraph, however often the gaze leaves it
   let current: BlockRef | null = null
   let candidate: number | null = null
   let candidateMs = 0
-  let dwellMs = 0
   let offMs = 0
   let endedOffMs = 0
 
@@ -40,7 +40,7 @@ export function createTracker() {
       const key = order(block)
       if (current && key === order(current)) {
         candidate = null
-        dwellMs += dt
+        spent.set(key, (spent.get(key) ?? 0) + dt)
         return
       }
       if (candidate !== key) {
@@ -54,7 +54,7 @@ export function createTracker() {
       }
       current = block
       visited.add(key)
-      dwellMs = candidateMs
+      spent.set(key, (spent.get(key) ?? 0) + candidateMs)
       candidate = null
     },
     /** Reports a look-away once, even if it ended before this sample. */
@@ -62,7 +62,7 @@ export function createTracker() {
       const lookAwayMs = Math.max(offMs, endedOffMs)
       endedOffMs = 0
       return {
-        dwellMs: Math.round(dwellMs),
+        dwellMs: Math.round(current ? (spent.get(order(current)) ?? 0) : 0),
         lookAwayMs: Math.round(lookAwayMs),
         regressions: current ? (regressions.get(order(current)) ?? 0) : 0,
       }

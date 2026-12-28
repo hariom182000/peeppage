@@ -7,6 +7,8 @@ import { Link } from '../router/Link.tsx'
 import { fetchAccount } from './accountApi.ts'
 import { DeleteAccount } from './DeleteAccount.tsx'
 import { DetailsForm } from './DetailsForm.tsx'
+import { LanguageChoice } from './LanguageChoice.tsx'
+import { PrivacyChoices } from './PrivacyChoices.tsx'
 import { ReadingTotals } from './ReadingTotals.tsx'
 import { ThemeChoice } from './ThemeChoice.tsx'
 import './profile.css'
@@ -37,6 +39,8 @@ export function ProfilePage({ library, user, onLogout, onDeleted }: Props) {
         <div className="profile">
           <ReadingTotals books={library.books} />
           {account ? <DetailsForm account={account} /> : <p className="muted" role="status">{error || 'Loading your details…'}</p>}
+          {account && <LanguageChoice saved={account.language} />}
+          <PrivacyChoices />
           <ThemeChoice />
           <section className="note-card">
             <h2>Your story</h2>

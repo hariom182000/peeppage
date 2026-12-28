@@ -3,7 +3,7 @@ import type { Profile } from '../../shared/types.ts'
 import { readJson } from '../http.ts'
 
 const MAX_NAME = 80
-const MIN_AGE = 13
+const MIN_AGE = 18
 const MAX_AGE = 120
 
 /** Returns the cleaned profile, or the reason it cannot be accepted. */

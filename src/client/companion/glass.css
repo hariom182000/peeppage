@@ -1,0 +1,48 @@
+/* Frosted glass over the page: warm tints under a bright edge, so it reads as glass even on white. */
+.nudge {
+  position: fixed; z-index: 30; left: 50%; bottom: 5rem; translate: -50% 0; display: flex; gap: .625rem;
+  border: 1px solid color-mix(in srgb, #fff 75%, var(--tertiary));
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--tertiary) 26%, transparent), transparent 45%, color-mix(in srgb, var(--primary) 16%, transparent)),
+    color-mix(in srgb, var(--card) 52%, transparent);
+  backdrop-filter: blur(20px) saturate(1.9); -webkit-backdrop-filter: blur(20px) saturate(1.9);
+  /* A bright rim on the lit side, a darker one opposite, and a soft lift off the page. */
+  box-shadow: inset 1.5px 1.5px 1px color-mix(in srgb, #fff 90%, transparent), inset -1px -1px 1px color-mix(in srgb, #fff 55%, transparent),
+    inset 0 0 1.25rem color-mix(in srgb, #fff 35%, transparent), 0 0 0 1px rgb(0 0 0 / .08), 0 1.5rem 3.5rem rgb(0 0 0 / .3);
+  animation: nudge-in .45s cubic-bezier(.2, .8, .3, 1.3) both;
+}
+.nudge::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, #fff 45%, transparent) 50%, transparent 65%) 200% 0 / 250% 100% no-repeat; animation: sheen 1.1s ease .2s; }
+.nudge strong { font: 1.25rem var(--font-heading); color: var(--primary-text); }
+.nudge p { margin: 0; line-height: 1.55; }
+.nudge-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.nudge .btn { min-height: 2.25rem; padding: 0 .875rem; font-size: .8125rem; }
+
+.nudge-pill { flex-flow: row wrap; align-items: center; justify-content: center; width: max-content; max-width: calc(100% - 2rem); padding: .75rem .875rem .75rem 1.375rem; border-radius: 2rem; }
+.nudge-pill p { font-size: .875rem; }
+
+.nudge-card { flex-direction: column; align-items: flex-start; width: min(22rem, calc(100% - 2rem)); max-height: calc(100vh - 6rem); overflow: auto; padding: 1.5rem; border-radius: 1.5rem; font-size: 1.0625rem; }
+.nudge-beside { bottom: auto; translate: none; }
+
+.pointer { position: fixed; z-index: 30; inset: 0; width: 100vw; height: 100vh; pointer-events: none; overflow: visible; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .4)); }
+.pointer-line { fill: none; stroke: var(--tertiary); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; animation: draw .6s ease .35s both; }
+.pointer marker path { fill: var(--tertiary); }
+@keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pointer-line { animation: none; } }
+
+/* The shadow is the dimming: it is clipped to the book, so the panels stay as they are. */
+.para-light { position: absolute; z-index: 1; margin: -.625rem; padding: .625rem; box-sizing: content-box; border-radius: .75rem; box-shadow: 0 0 0 200vmax rgb(32 24 16 / .42), 0 0 2rem .25rem color-mix(in srgb, var(--tertiary) 75%, transparent); pointer-events: none; animation: dim-in .5s ease both; }
+.para-line { position: absolute; z-index: 1; margin: -1px -3px; padding: 1px 3px; box-sizing: content-box; border-radius: .25rem; background: linear-gradient(90deg, color-mix(in srgb, var(--tertiary) 55%, transparent), color-mix(in srgb, var(--primary) 26%, transparent)) left / 0% 100% no-repeat; pointer-events: none; animation: mark .5s linear forwards; }
+:root[data-theme='dark'] .para-light { box-shadow: 0 0 0 200vmax rgb(0 0 0 / .55), 0 0 2rem .25rem color-mix(in srgb, var(--tertiary) 45%, transparent); }
+
+@keyframes nudge-in { from { opacity: 0; transform: translateY(1.25rem) scale(.92); } }
+@keyframes sheen { from { background-position: -100% 0; } to { background-position: 200% 0; } }
+@keyframes dim-in { from { opacity: 0; } }
+@keyframes mark { to { background-size: 100% 100%; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .nudge { background: var(--card); } }
+@media (prefers-reduced-transparency: reduce) { .nudge { background: var(--card); backdrop-filter: none; } }
+@media (prefers-reduced-motion: reduce) { .nudge, .nudge::before, .para-light { animation: none; } .para-line { animation: none; background-size: 100% 100%; } }
+
+/* Hard words: a dotted line under them on the page, their meaning in a small glass bubble. */
+::highlight(hard-words) { text-decoration: underline dotted; text-decoration-color: #b4532f; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.word-bubble { position: fixed; z-index: 30; max-width: 17rem; padding: .625rem .875rem; border: 1px solid color-mix(in srgb, #fff 75%, var(--tertiary)); border-radius: 1rem; background: color-mix(in srgb, var(--card) 82%, transparent); backdrop-filter: blur(18px) saturate(1.8); -webkit-backdrop-filter: blur(18px) saturate(1.8); box-shadow: 0 .75rem 2rem rgb(0 0 0 / .22); font-size: .875rem; line-height: 1.5; translate: -50% 0; animation: nudge-in .25s ease both; }
+.word-bubble strong { display: block; color: var(--primary-text); }

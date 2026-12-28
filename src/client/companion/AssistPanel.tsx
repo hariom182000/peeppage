@@ -13,26 +13,23 @@ const shorten = (text: string) => (text.length > 32 ? `${text.slice(0, 32)}…` 
 export function AssistPanel({ assist, snapshot, onExplain }: Props) {
   const selection = cleanSelection(snapshot?.selection)
   const { definitions = [], connections = [] } = assist.result ?? {}
+  const asked = assist.result?.selection.toLowerCase()
   const cards = [
-    ...definitions.map((d) => ({ title: d.term, text: d.meaning })),
+    // Only a meaning the reader asked for by highlighting; the rest are underlined on the page.
+    ...definitions.filter((d) => asked && asked.includes(d.term.toLowerCase())).map((d) => ({ title: d.term, text: d.meaning })),
     ...connections.map((c) => ({ title: `From page ${c.page}`, text: c.text })),
   ]
 
   return (
     <section className="companion-assist" aria-busy={assist.loading}>
       <div className="companion-actions">
-        <button disabled={!snapshot} onMouseDown={keepSelection} onClick={() => onExplain()}>
-          Help with this passage
+        <button disabled={!snapshot} onMouseDown={keepSelection} onClick={() => onExplain(selection || undefined)}>
+          {selection ? `Explain “${shorten(selection)}”` : 'Help with this passage'}
         </button>
-        {selection && (
-          <button onMouseDown={keepSelection} onClick={() => onExplain(selection)}>
-            Explain “{shorten(selection)}”
-          </button>
-        )}
       </div>
       {!cards.length && !assist.loading && !assist.notice && (
         <p className="companion-empty">
-          Select a word, or ask about the passage. Whatever PeepPage notices you might need appears here.
+          Tap an underlined word, or select any other.
         </p>
       )}
       {assist.loading && <p className="companion-note">Looking…</p>}

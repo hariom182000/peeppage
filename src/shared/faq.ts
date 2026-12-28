@@ -11,6 +11,13 @@ export const FAQS: Faq[] = [
       'stuck or distracted it can ask a short check-in question, or put the meaning of a word beside the page.',
   },
   {
+    id: 'history',
+    question: 'Do you keep a history of how I read?',
+    answer:
+      'Yes, unless you switch it off when asked or later in Profile. It holds numbers such as time and rereads per paragraph, yawns, closed eyes ' +
+      'and whether a nudge helped, never book text or video. You can delete it in Profile.',
+  },
+  {
     id: 'video',
     question: 'Does my camera video leave my device?',
     answer:
@@ -29,8 +36,8 @@ export const FAQS: Faq[] = [
     id: 'sent',
     question: 'What is sent for AI help?',
     answer:
-      'While you read, the paragraph you are on and a few timing signals (time spent on it, looking away, ' +
-      'going back) are sent to our server, which may pass them to Sarvam AI to decide whether to step in. ' +
+      'When you open a page, its paragraphs are sent through our server to Sarvam AI to rate how hard they ' +
+      'are and pick out hard words. A question you ask is sent too. When to step in is decided in your browser. ' +
       'For a check-in or word help, Sarvam AI also receives text from the pages up to the one you are on, ' +
       'never later pages, and any word you highlighted. If you answer by voice, the recording is sent to ' +
       'Sarvam AI to be written down. PeepPage does not store that text or audio; Sarvam AI handles it under ' +

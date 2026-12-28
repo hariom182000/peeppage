@@ -11,6 +11,7 @@ import type { Position } from './pageScroll.ts'
 import { trackProgress } from './progress.ts'
 import { createSnapshotEmitter } from './snapshot.ts'
 import { createTracker } from './tracker.ts'
+import { createVitals } from './vitals.ts'
 
 export type SessionOptions = {
   root: HTMLElement
@@ -26,6 +27,7 @@ export function startSession({ root, loaded, position, gaze, onSnapshot, onStatu
   const abort = new AbortController()
   const { signal } = abort
   const tracker = createTracker()
+  const vitals = createVitals()
   const blocks = createBlockIndex(loaded.doc)
   const locator = createLocator(root, blocks)
   const progress = trackProgress(root, loaded, position, signal)
@@ -38,13 +40,14 @@ export function startSession({ root, loaded, position, gaze, onSnapshot, onStatu
     root,
     blocks,
     tracker,
-    focus,
+    vitals,
+    focus, locator,
     gaze,
     signal,
     publish: onSnapshot,
   })
   startAttentionLoop({
-    root, tracker, blocks, locator, focus, gaze, position, progress, signal, emit, onStatus,
+    root, tracker, vitals, blocks, locator, focus, gaze, position, progress, signal, emit, onStatus,
     onNoText: () => onSnapshot(null),
   })
   void progress.save()

@@ -3,6 +3,7 @@ import { percentRead, type ShelfBook } from '../books/merge.ts'
 import { openBook } from '../books/useUpload.ts'
 import { Link } from '../router/Link.tsx'
 import { Hero } from '../site/Hero.tsx'
+import { BookCover } from '../thumbs/BookCover.tsx'
 import { Icon } from '../ui/icons.tsx'
 import { UploadButton } from '../ui/UploadButton.tsx'
 
@@ -38,20 +39,29 @@ function HeroActions({ current, onFiles }: Pick<Props, 'current' | 'onFiles'>) {
     )
   }
   const { docId, title, updatedAt, pageCount, lastPage } = current
+  const percent = percentRead(current)
   return (
     <>
+      <article className="resume">
+        <div className="resume-cover"><BookCover book={current} /></div>
+        <div className="resume-body">
+          <h2 title={title}>{title}</h2>
+          {pageCount > 0 && (
+            <>
+              <p><strong>Page {lastPage}</strong> of {pageCount} · {percent}% read</p>
+              <span className="progress"><span style={{ width: `${percent}%` }} /></span>
+            </>
+          )}
+          <p className="resume-when">{lastOpened(updatedAt)}</p>
+          <button className="btn btn-primary" onClick={() => openBook(docId)}>
+            {updatedAt ? 'Continue reading' : 'Start reading'}
+            <Icon name="right" size={18} />
+          </button>
+        </div>
+      </article>
       <div className="actions">
-        <button className="btn btn-primary btn-large" onClick={() => openBook(docId)}>
-          {updatedAt ? 'Continue reading' : 'Start reading'}
-          <Icon name="right" size={18} />
-        </button>
         <Link className="btn btn-quiet btn-large" href="/library">My library</Link>
       </div>
-      <p className="hero-current">
-        <strong>{title}</strong>
-        {pageCount > 0 && ` · page ${lastPage} of ${pageCount}, ${percentRead(current)}%`}
-        {` · ${lastOpened(updatedAt).toLowerCase()}`}
-      </p>
     </>
   )
 }

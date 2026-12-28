@@ -8,35 +8,27 @@ import type { Camera } from '../gaze/useCamera.ts'
 type Props = {
   title: string | undefined
   navRef: Ref<HTMLDivElement> // slot the open book fills with its page indicator
+  zoomRef: Ref<HTMLDivElement> // and with its zoom buttons
   camera: Camera
-  panelOpen: boolean
-  onTogglePanel: () => void
+  seen: boolean
   onBack: () => void
 }
 
-export function RoomHeader({ title, navRef, camera, panelOpen, onTogglePanel, onBack }: Props) {
+export function RoomHeader({ title, navRef, zoomRef, camera, seen, onBack }: Props) {
   return (
     <header className="room-header">
       <div className="room-title">
         <Mark size={32} />
-        <button className="btn btn-quiet room-home" onClick={onBack} aria-label="Go to home">
-          <Icon name="home" size={16} />
-          <span>Home</span>
+        <button className="icon-btn" onClick={onBack} aria-label="Go to home" title="Home">
+          <Icon name="home" size={18} />
         </button>
         <p className="room-book" title={title}>{title}</p>
       </div>
       <div className="room-nav" ref={navRef} />
       <div className="room-tools">
-        <EyeToggle camera={camera} />
+        <div className="room-zoom" ref={zoomRef} />
+        <EyeToggle camera={camera} seen={seen} />
         <ThemeToggle />
-        <button
-          className="icon-btn room-panel-toggle"
-          onClick={onTogglePanel}
-          aria-expanded={panelOpen}
-          aria-label="Reading companion"
-        >
-          <Icon name="panel" />
-        </button>
       </div>
     </header>
   )

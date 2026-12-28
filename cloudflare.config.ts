@@ -14,6 +14,7 @@ export default defineConfig({
         '/api/*',
         '/',
         '/faq*',
+        '/privacy*',
         '/stories*',
         '/signin*',
         '/signup*',

@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import type { User } from '../../shared/types.ts'
 import { ensureSchema } from '../db/schema.ts'
 import type { AppEnv } from '../env.ts'
-import { fail, limitBody } from '../http.ts'
+import { fail, limitBody, readJson } from '../http.ts'
 import { MAX_EMAIL, MAX_PASSWORD, readCredentials, signupError } from './credentials.ts'
 import { DUMMY_HASH, hashPassword, verifyPassword } from './password.ts'
 import { readProfile } from './profile.ts'
@@ -24,6 +24,9 @@ auth.post('/signup', async (c) => {
   if (invalid) return fail(c, invalid, 400)
   const profile = await readProfile(c)
   if (typeof profile === 'string') return fail(c, profile, 400)
+
+  const body = (await readJson(c)) as { agreed?: unknown } | null
+  if (body?.agreed !== true) return fail(c, 'please accept the privacy policy', 400)
 
   const { email, password, remember } = credentials
   await ensureSchema(c.env.DB)

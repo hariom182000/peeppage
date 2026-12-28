@@ -8,11 +8,11 @@ const STAYS = [
 const SENT = [
   [
     'For AI help, via our server to Sarvam AI',
-    'The paragraph you are on and how you are reading it, text up to your current page (never later ones), and a voice reply if you record one. PeepPage does not store these.',
+    'The paragraphs of the page you open, text up to your current page (never later ones), and a voice reply if you record one. PeepPage does not store these.',
   ],
   [
     'Stored in your account',
-    "Name, email, phone and age; each book's title, page count and file fingerprint; your place, reading time and when you last read.",
+    "Reading history, unless you switch it off; name, email, phone, age and chosen language; each book's title, page count and file fingerprint; your place, reading time and when you last read.",
   ],
 ]
 

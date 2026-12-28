@@ -19,7 +19,7 @@ export async function fetchSessionUser(): Promise<User | null> {
   return ((await res.json()) as { user: User }).user
 }
 
-export async function authenticate(mode: AuthMode, details: Credentials & Partial<Profile>) {
+export async function authenticate(mode: AuthMode, details: Credentials & Partial<Profile> & { agreed?: boolean }) {
   const { user } = await call<{ user: User }>(mode, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

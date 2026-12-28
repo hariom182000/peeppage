@@ -9,7 +9,7 @@ import { listApproved } from '../stories/repository.ts'
 import { headTags, scriptJson } from './head.ts'
 import { renderPublic } from './render.tsx'
 
-const PRERENDERED = ['/', '/faq', '/stories', '/signin', '/signup']
+const PRERENDERED = ['/', '/privacy', '/faq', '/stories', '/signin', '/signup']
 
 async function approvedStories(db: Env['DB']): Promise<Story[] | undefined> {
   try {
@@ -67,6 +67,6 @@ ${urls}
 })
 
 for (const path of [...PRERENDERED, '/library', '/profile', '/read/:id']) site.get(path, (c) => page(c))
-for (const path of ['/faq', '/stories', '/signin', '/signup', '/library', '/profile']) {
+for (const path of ['/privacy', '/faq', '/stories', '/signin', '/signup', '/library', '/profile']) {
   site.get(`${path}/`, (c) => c.redirect(path, 301))
 }

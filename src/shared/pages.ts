@@ -17,6 +17,10 @@ const PUBLIC: Record<string, Omit<PageMeta, 'index'>> = {
     title: 'Reader stories · PeepPage',
     description: 'Stories from PeepPage readers, in their own words, published with their consent.',
   },
+  '/privacy': {
+    title: 'Privacy policy · PeepPage',
+    description: 'What PeepPage keeps, what stays on your device and what is sent for AI help.',
+  },
   '/signup': {
     title: 'Create your account · PeepPage',
     description: 'Create a PeepPage account and read your first PDF with a page that notices.',

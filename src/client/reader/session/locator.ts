@@ -30,7 +30,24 @@ export function createLocator(root: HTMLElement, blocks: BlockIndex) {
     return blockAt(area.left + area.width / 2, area.top + offset)
   }
 
-  return { blockAt, readingLine }
+  /** Words on screen now, counting the visible share of each paragraph. */
+  function screenWords(): number {
+    const area = root.getBoundingClientRect()
+    let words = 0
+    for (const el of root.querySelectorAll<HTMLElement>('.reader-page')) {
+      const rect = el.getBoundingClientRect()
+      if (rect.bottom <= area.top || rect.top >= area.bottom) continue
+      for (const block of blocks.get(Number(el.dataset.page)) ?? []) {
+        const top = rect.top + block.top * rect.height
+        const bottom = rect.top + block.bottom * rect.height
+        const seen = Math.min(bottom, area.bottom) - Math.max(top, area.top)
+        if (seen > 0) words += block.text.split(/\s+/).length * Math.min(1, seen / (bottom - top))
+      }
+    }
+    return Math.round(words)
+  }
+
+  return { blockAt, readingLine, screenWords }
 }
 
 export type Locator = ReturnType<typeof createLocator>

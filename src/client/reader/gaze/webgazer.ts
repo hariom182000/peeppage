@@ -18,6 +18,7 @@ export type WebGazer = {
   end(): void
   removeMouseEventListeners(): void
   clearData(): Promise<void>
+  getTracker(): { getPositions(): number[][] | null }
 }
 
 let script: Promise<WebGazer> | undefined

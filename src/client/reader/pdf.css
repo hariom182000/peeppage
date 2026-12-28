@@ -1,9 +1,4 @@
-/* The open book: status row, messages, pages and pdf.js text layer. */
-.reader-status { display: flex; align-items: center; gap: .5rem; width: 100%; max-width: 48rem; margin: 0 auto; padding: .75rem 1rem 0; color: var(--muted-foreground); }
-.reader-status span { margin-right: auto; }
-.reader-source::before { content: ''; display: inline-block; width: .5rem; height: .5rem; margin-right: .5rem; border-radius: 50%; background: var(--input); }
-.reader-source-gaze::before { background: var(--primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 20%, transparent); }
-.reader-status .icon-btn { width: 2rem; height: 2rem; }
+/* The open book: messages, pages and pdf.js text layer. */
 .reader-notice { margin: 0; padding: .5rem 1rem; color: var(--muted-foreground); font-size: .8rem; text-align: center; }
 .reader-message { display: flex; flex-direction: column; gap: 1rem; margin: 3rem auto; padding: 2.5rem; max-width: 30rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); color: var(--muted-foreground); text-align: center; }
 .reader-message input { min-height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--input); border-radius: var(--radius-sm); }

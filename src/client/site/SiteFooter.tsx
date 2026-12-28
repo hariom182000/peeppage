@@ -15,6 +15,7 @@ export function SiteFooter({ signedIn }: { signedIn: boolean }) {
           {!signedIn && <Link href="/signin">Sign in</Link>}
           <Link href="/faq">FAQ</Link>
           <Link href="/stories">Stories</Link>
+          <Link href="/privacy">Privacy</Link>
           <span>© {new Date().getFullYear()} PeepPage</span>
         </nav>
       </div>

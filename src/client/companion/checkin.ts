@@ -4,6 +4,7 @@ import { api } from './api.ts'
 import { type Core, isVisible } from './core.ts'
 import { createJobSlot, type Job } from './job.ts'
 import { TIMING } from './schedule.ts'
+import { playClip, silence, takeVoiceTurn } from './voice.ts'
 import type { Checkin } from './types.ts'
 
 export type CheckinSession = {
@@ -32,16 +33,15 @@ export function createCheckin({ store, pacing, switchedOff }: Core) {
     if (checkin) store.set({ checkin: { ...checkin, ...patch } })
   }
 
-  const pauseAudio = () => session?.audio?.pause()
+  const pauseAudio = silence
 
   function play() {
     const current = session
     if (!current?.audio) return
-    current.audio.currentTime = 0
     const settle = (needsPlay: boolean) => {
       if (!current.job.isStale()) update({ needsPlay })
     }
-    current.audio.play().then(
+    playClip(current.audio).then(
       () => settle(false),
       () => settle(true),
     )
@@ -60,12 +60,12 @@ export function createCheckin({ store, pacing, switchedOff }: Core) {
     session = current
     store.set({ checkin: newCheckin })
     try {
-      const reply = await api.question(context, current.job.signal)
+      const reply = await api.question({ ...context, voice: !store.get().muted }, current.job.signal)
       if (current.job.isStale()) return
       const { question, audioBase64, audioMime } = reply
       if (audioBase64) current.audio = new Audio(`data:${audioMime};base64,${audioBase64}`)
       const hasAudio = current.audio !== null
-      const autoplay = hasAudio && !store.get().muted && isVisible()
+      const autoplay = hasAudio && !store.get().muted && isVisible() && takeVoiceTurn(question)
       current.askingSince = Date.now()
       update({ phase: 'asking', question, hasAudio, needsPlay: hasAudio && !autoplay })
       if (autoplay) play()

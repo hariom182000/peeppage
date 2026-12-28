@@ -6,8 +6,6 @@
 .companion button:hover:not(:disabled) { background: var(--muted); border-color: var(--input); }
 .companion button:disabled { cursor: default; opacity: .5; }
 .companion button.companion-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
-.companion-toggles { display: flex; gap: .5rem; }
-.companion-toggles button { flex: 1; padding: 0 .5rem; white-space: nowrap; }
 .companion button[aria-pressed='true'] { background: var(--secondary); border-color: var(--tertiary); }
 .companion-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .companion-assist { display: flex; flex-direction: column; gap: .75rem; }
@@ -16,3 +14,13 @@
 .companion-checkin { order: -1; gap: .75rem; padding: 1.25rem; border-left-color: var(--primary); background: var(--secondary); }
 .companion .companion-note { color: var(--muted-foreground); font-size: .8rem; }
 .companion .companion-error, .companion .companion-recording { color: var(--destructive-text); font-size: .8rem; }
+
+.companion-card { animation: rise .3s ease both, nudge-ring 1.4s ease-out .3s 3; }
+@keyframes nudge-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 55%, transparent); } 100% { box-shadow: 0 0 0 1rem transparent; } }
+@media (prefers-reduced-motion: reduce) { .companion-card { animation: none; } }
+
+/* Two quiet switches beside the margin's title. */
+.companion-toggles { position: absolute; top: 1.375rem; right: 1rem; display: flex; gap: .375rem; }
+.companion-toggles .icon-btn { width: 2.25rem; height: 2.25rem; min-height: 0; padding: 0; }
+.companion-toggles [aria-pressed='true'] { background: var(--secondary); color: var(--primary-text); }
+.companion .companion-empty { border: 0; padding: 0; text-align: left; font-size: .8125rem; }

@@ -19,3 +19,4 @@
 .choices input:checked + span { border-color: var(--primary); background: var(--accent); }
 .choices input:focus-visible + span { outline: 2px solid var(--ring); outline-offset: 2px; }
 .btn-danger { border-color: var(--destructive-text); background: none; color: var(--destructive-text); }
+.profile .field select { min-height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--input); border-radius: var(--radius-sm); background: var(--card); color: var(--foreground); font: inherit; }
