@@ -27,3 +27,6 @@
 @media (prefers-reduced-motion: reduce) { .ask-wait span, .ask-answer { animation: none; } }
 /* A card can lie over a panel, so less shows through than on a pill. The rim still bends. */
 .nudge.nudge-card { background: linear-gradient(135deg, color-mix(in srgb, var(--tertiary) 24%, transparent), transparent 45%, color-mix(in srgb, var(--primary) 12%, transparent)), color-mix(in srgb, var(--card) 86%, transparent); }
+.ask-suggested { display: flex; flex-direction: column; align-items: flex-start; gap: .375rem; }
+.ask-suggestion { padding: .375rem .75rem; border: 1px solid color-mix(in srgb, var(--tertiary) 70%, transparent); border-radius: 2rem; background: color-mix(in srgb, var(--tertiary) 18%, var(--card)); color: inherit; font: inherit; font-size: .875rem; text-align: left; cursor: pointer; }
+.ask-suggestion:hover { background: color-mix(in srgb, var(--tertiary) 45%, var(--card)); }

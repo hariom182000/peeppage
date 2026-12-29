@@ -7,7 +7,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { rate } from '../src/server/ai/difficulty.ts'
-import { hardWords } from '../src/server/ai/words.ts'
+import { pageNotes } from '../src/server/ai/notes.ts'
 import { extractBlocks } from '../src/client/reader/pdf/pageBlocks.ts'
 import { textPdf } from './text-pdf.mjs'
 
@@ -37,16 +37,16 @@ function excerpt({ id, from, to }) {
   return paragraphs.filter((p) => (words < MAX_WORDS ? (words += p.split(' ').length) : false))
 }
 
-const ask = (paragraphs) => hardWords(key, { paragraphs }).catch(() => [])
+const ask = (paragraphs) => pageNotes(key, { paragraphs }).catch(() => ({ words: [], questions: [], recall: '' }))
 
 /** Every page of these books has words worth explaining. The model sometimes answers a whole page with
  * none, so such a page is asked again a paragraph at a time. */
-async function wordsFor(paragraphs) {
+async function notesFor(paragraphs) {
   const whole = await ask(paragraphs)
-  if (whole.length) return whole
+  if (whole.words.length) return whole
   const found = []
-  for (const paragraph of paragraphs) found.push(...(await ask([paragraph])))
-  return [...new Map(found.map((w) => [w.term.toLowerCase(), w])).values()].slice(0, 8)
+  for (const paragraph of paragraphs) found.push(...(await ask([paragraph])).words)
+  return { ...whole, words: [...new Map(found.map((w) => [w.term.toLowerCase(), w])).values()].slice(0, 8) }
 }
 
 async function pageTexts(pdf) {
@@ -71,8 +71,9 @@ for (const source of SOURCES) {
   if (!key) throw new Error('SARVAM_API_KEY is needed in .dev.vars to work out meanings')
   const pages = []
   for (const paragraphs of await pageTexts(pdf)) {
-    const words = (await wordsFor(paragraphs)).filter((w) => !source.title.includes(w.term))
-    pages.push({ words, hard: await rate(key, { paragraphs }) })
+    const found = await notesFor(paragraphs)
+    const words = found.words.filter((w) => !source.title.includes(w.term))
+    pages.push({ ...found, words, hard: await rate(key, { paragraphs }) })
   }
   writeFileSync(notes, `${JSON.stringify({ docId, pages })}\n`)
 }

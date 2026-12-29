@@ -2,12 +2,13 @@
 import assert from 'node:assert/strict'
 import { createTracker } from '../src/client/reader/session/tracker.ts'
 import { countSweeps } from '../src/client/reader/gaze/sweep.ts'
-import { createPageQueue } from '../src/client/companion/pageQueue.ts'
+import { createPageQueue } from '../src/client/companion/prefetch/pageQueue.ts'
+import { createLane } from '../src/client/companion/prefetch/lane.ts'
 import { hold, place } from '../src/client/companion/place.ts'
 import { refusal } from '../src/shared/guard.ts'
-import { readNeedMs, nextStep, stillDue, stillWait } from '../src/client/companion/schedule.ts'
+import { denseMinutes, readNeedMs, nextStep, stillDue, stillWait } from '../src/client/companion/schedule.ts'
 import { createVitals } from '../src/client/reader/session/vitals.ts'
-import { alarm, struggling } from '../src/shared/attention.ts'
+import { alarm, struggling, stuckAfter } from '../src/shared/attention.ts'
 
 console.info = () => {}
 const open = { eyes: 0.25, mouth: 0.02, yaw: 0.5, pitch: 0.55 }
@@ -34,9 +35,9 @@ const glasses = { ...open, eyes: 0.22 }
 const half = { ...open, eyes: 0.13 }
 
 const signals = { dwellMs: 18_000, lookAwayMs: 0, regressions: 0, eyesClosedMs: 0, headAwayMs: 0, outOfViewMs: 0,
-  yawns: 0, eyesClosedShare: 0, usualMsPerWord: 0 }
+  yawns: 0, eyesClosedShare: 0, usualMsPerWord: 0, source: 'gaze' }
 const moment = { now: 100_000, text: text.repeat(3), snapshotAt: 100_000, visible: true, paused: false,
-  unavailable: false, checkinActive: false, cooldownUntil: 0, lastInterruptAt: 0, signals, ignoresHelp: false }
+  unavailable: false, checkinActive: false, cooldownUntil: 0, lastInterruptAt: 0, signals, screenWords: 0, ignoresHelp: false }
 const step = (changes) => nextStep({ ...moment, ...changes })?.reason ?? null
 
 // Ten seconds of gaze at 20 points a second over a 600px column.
@@ -58,7 +59,42 @@ queue.add(12, 12)
 queue.focus(40)
 const afterJump = queue.next()
 
+/** A lane over a fake feature, walked onto page 1. Returns the pages fetched, in order. */
+async function lane({ ahead = 3, fails = 0, paused = false } = {}) {
+  const asked = []
+  const state = { paused, unavailable: false }
+  const feature = {
+    kind: 'test', ahead, atOnce: 1, use: () => {},
+    fetch: async ([page]) => {
+      asked.push(page)
+      if (fails-- > 0) throw new Error('down')
+      return [page]
+    },
+  }
+  const made = createLane({ store: { get: () => state }, switchedOff: () => false }, feature, 1)
+  const walk = () => [1, 2, 3, 4].forEach((page) => made.note({ docId: 'd', page, current: 1, paragraphs: [`${page}`] }))
+  const settle = () => new Promise((done) => setTimeout(done, 20))
+  walk()
+  await settle()
+  const before = asked.join()
+  walk()
+  await settle()
+  state.paused = false
+  made.resume()
+  await settle()
+  return { before, after: asked.join() }
+}
+
+const hundred = 'word '.repeat(100)
+
 const cases = {
+  'a dense page warns how long it takes': [denseMinutes(['word '.repeat(400)], 0.9), 3],
+  'an easy page says nothing': [denseMinutes(['word '.repeat(400)], 0.3), 0],
+  'every page in the window is fetched once, nearest first': [(await lane()).after, '1,2,3,4'],
+  'a feature looks only as far as it says': [(await lane({ ahead: 1 })).after, '1,2'],
+  'a paused reader costs nothing': [(await lane({ paused: true })).before, ''],
+  'and gets the window on resume': [(await lane({ paused: true })).after, '1,2,3,4'],
+  'a page that keeps failing is given up on': [(await lane({ ahead: 0, fails: 9 })).after, '1,1,1'],
   'a hard page needs longer to count as read': [readNeedMs(300, 0, 0.9) > readNeedMs(300, 0, 0.1), true],
   'a page with little on it still needs a moment': [readNeedMs(5, 0, undefined), 6_000],
   'words load nearest first, ahead before behind': [order, '10,11,12,9'],
@@ -73,15 +109,17 @@ const cases = {
   'on a narrow screen it goes below': [phone.top > 240, true],
   'eyes crossing lines look like reading': [countSweeps(reading, 600) >= 2, true],
   'a stare does not': [countSweeps(staring, 600), 0],
-  'a full screen is given time to be read': [stillWait(300, 0, false), 90_000],
+  'a still page is asked about after "stuck?" would be': [stillWait(300, 0, false) > stuckAfter(300, 0, 1), true],
   'reading eyes delay the nudge': [stillDue(100_000, 90_000, 3), false],
   'but cannot mute it': [stillDue(180_000, 90_000, 3), true],
-  'a hard paragraph gets help sooner': [step({ hard: 0.9 }), 'struggling'],
-  'an easy paragraph is given longer': [step({ hard: 0.1 }), null],
+  'a hard text is given longer than an easy one': [stuckAfter(100, 0, 0.9) > stuckAfter(100, 0, 0.1), true],
+  'reading, thinking and a pause come first': [stuckAfter(100, 0, 0.5), 65_000],
+  'a long stay on a paragraph is noticed': [step({ signals: { ...signals, dwellMs: 90_000 } }), 'struggling'],
+  'without a camera the whole screen is given time': [step({ screenWords: 300, signals: { ...signals, source: 'scroll', dwellMs: 90_000 } }), null],
   'yawning skips the long cooldown': [step({ cooldownUntil: 200_000, signals: { ...signals, yawns: 2 } }), 'yawning'],
   'closed eyes are called out, not questioned': [step({ signals: { ...signals, eyesClosedMs: 5000 } }), null],
   'nothing right after an interruption': [step({ hard: 0.9, lastInterruptAt: 90_000 }), null],
-  'wandering gaze still adds up to struggling': [struggling(tracker.sample(), text), true],
+  'going back again and again counts as stuck': [struggling({ dwellMs: 40_000, regressions: 3 }, hundred), true],
   'a paragraph read at a normal pace': [struggling({ dwellMs: 8000, regressions: 0 }, text), false],
   'eyes shut but not fully, with glasses': [after([glasses, 1], [{ ...open, eyes: 0.14 }, 5]), 'eyes closed'],
   'closed eyes that flicker': [after(...Array(4).fill([[half, 1.5], [open, 1]]).flat()), 'eyes closed'],

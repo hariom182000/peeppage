@@ -27,6 +27,8 @@ export type State = Prefs & {
   checkin: Checkin | null
   revisit: boolean // on a page already read: nothing speaks up unasked
   asking: boolean // the reader's own question is open; nothing else interrupts
+  recall: { docId: string; page: number; question: string } | null // about the page just finished
+  writing: boolean // a note is being written
   words: Record<string, Word[]> // hard words, by book and page
   assist: Assist
 }

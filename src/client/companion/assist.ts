@@ -45,6 +45,8 @@ export function createAssist({ store, reading, switchedOff }: Core, words: Words
   return {
     load,
     isBusy: jobs.isBusy,
+    /** Asks "stuck on this part?" without calling any model. */
+    offer: () => update({ stuck: store.get().assist.stuck + 1 }),
     /** What was said about one page does not stay once the reader is on another. */
     leavePage(page: number) {
       const { result, loading, notice, stuck } = store.get().assist

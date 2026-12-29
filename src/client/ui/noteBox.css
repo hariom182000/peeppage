@@ -1,0 +1,7 @@
+/* A soft field that grows with what is written, with its actions on one quiet line. */
+.note-box { display: flex; flex: none; flex-direction: column; gap: .5rem; width: 100%; }
+.note-box textarea { width: 100%; min-height: 5.5rem; max-height: 40vh; padding: .75rem .875rem; border: 1px solid transparent; border-radius: .75rem; background: var(--muted); color: inherit; font: .9375rem/1.55 var(--font-sans); resize: none; field-sizing: content; transition: border-color .15s, background-color .15s; }
+.note-box textarea:focus { border-color: var(--primary); background: var(--card); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
+.note-actions { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; }
+.note-actions small { margin-right: auto; color: var(--muted-foreground); font-size: .6875rem; }
+.note-actions .btn { min-height: 2rem; padding: 0 1rem; font-size: .8125rem; }

@@ -22,17 +22,24 @@ export function absence(signs: Signs): string | null {
 
 export const absent = (signs: Signs) => absence(signs) !== null
 
-type Pace = Pick<AttentionSignals, 'dwellMs' | 'regressions'> &
-  Partial<Pick<AttentionSignals, 'usualMsPerWord' | 'patience'>>
+const BUFFER_MS = 20_000 // to pause and think before anyone asks
 
-export function struggling({ dwellMs, regressions, usualMsPerWord, patience }: Pace, text: string) {
-  const words = text.trim().split(/\s+/).length
-  // Against the reader's own pace once known: twice as long as usual. A general guess before that.
-  const usual = usualMsPerWord
-    ? Math.min(90_000, Math.max(10_000, words * usualMsPerWord * 2))
-    : Math.min(60_000, Math.max(15_000, words * 400))
-  const patient = usual * (patience || 1)
-  return text.trim().length >= 40 && (dwellMs >= patient || (regressions >= 2 && dwellMs >= 8_000))
+/** How long to leave a reader on a text: time to read it, more the harder it is, and room to think. */
+export function stuckAfter(words: number, msPerWord = 0, hard = 0.5) {
+  // Their own pace once known, kept within what reading for understanding can be.
+  const reading = words * Math.min(600, Math.max(250, msPerWord || 300))
+  return Math.min(240_000, reading + reading * hard + BUFFER_MS)
+}
+
+type Pace = Pick<AttentionSignals, 'dwellMs' | 'regressions'> &
+  Partial<Pick<AttentionSignals, 'usualMsPerWord' | 'patience'>> & { hard?: number; wordsInView?: number }
+
+/** `wordsInView` is for when only scrolling is known: the reader may be anywhere on the screen. */
+export function struggling({ dwellMs, regressions, usualMsPerWord, patience, hard, wordsInView = 0 }: Pace, text: string) {
+  if (text.trim().length < 40) return false
+  const words = Math.max(text.trim().split(/\s+/).length, wordsInView)
+  const wait = stuckAfter(words, usualMsPerWord, hard) * (patience || 1)
+  return dwellMs >= wait || (regressions >= 3 && dwellMs >= wait / 2) // going back again and again
 }
 
 /** Why the reader clearly needs a check-in, or null. */

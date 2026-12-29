@@ -3,8 +3,7 @@ import type { AssistFlow } from './assist.ts'
 import type { CheckinFlow } from './checkin.ts'
 import { type Core, isVisible } from './core.ts'
 import type { Difficulty } from './difficulty.ts'
-import { sampleFor } from '../samples/samples.ts'
-import { cleanSelection, readingContext } from './passage.ts'
+import { readingContext } from './passage.ts'
 import { TIMING, nextStep } from './schedule.ts'
 
 export function createGate(core: Core, checkin: CheckinFlow, assist: AssistFlow, difficulty: Difficulty) {
@@ -24,17 +23,17 @@ export function createGate(core: Core, checkin: CheckinFlow, assist: AssistFlow,
       visible: isVisible(),
       paused,
       unavailable,
-      // Samples cost nothing to read: the model is called on them only when the reader asks.
-      checkinActive: checkin.isActive() || store.get().asking || store.get().revisit || Boolean(sampleFor(snapshot.docId)),
+      checkinActive: checkin.isActive() || store.get().asking || store.get().writing || store.get().revisit,
       cooldownUntil: pacing.cooldownUntil,
       lastInterruptAt: pacing.lastInterruptAt,
       signals: { ...snapshot.signals, usualMsPerWord: msPerWord },
       hard: difficulty.hard(snapshot),
+      screenWords: snapshot.screenWords,
       ignoresHelp: ignored.help,
     })
     if (!step) return
 
-    if (step.action === 'left_panel_assist' && (assist.isBusy() || helped.has(snapshot.activeBlock))) return
+    if (step.action === 'left_panel_assist' && helped.has(snapshot.activeBlock)) return
     const asked = askedAbout.get(step.reason) ?? -Infinity
     if (step.action === 'voice_check_in' && Date.now() - asked < TIMING.sameSignMs) return
     askedAbout.set(step.reason, Date.now())
@@ -47,7 +46,7 @@ export function createGate(core: Core, checkin: CheckinFlow, assist: AssistFlow,
     pacing.cooldownUntil = Date.now() + TIMING.afterAssistMs
     // A finished check-in card would otherwise push the new cards out of view.
     if (store.get().checkin?.phase === 'done') checkin.close()
-    void assist.load(readingContext(snapshot), cleanSelection(snapshot.selection), false)
+    assist.offer() // hard words are already underlined: ask the reader what is in the way
   }
 
   return { tick }

@@ -1,7 +1,7 @@
 // All companion state and side effects, independent of React.
 import { absence } from '../../shared/attention.ts'
 import type { ReaderSnapshot } from '../contract.ts'
-import { announceBack, openMargin } from '../roomSlots.ts'
+import { announceBack, openMargin, type PageText } from '../roomSlots.ts'
 import { ApiFailure } from './api.ts'
 import { createAssist } from './assist.ts'
 import { createCheckin } from './checkin.ts'
@@ -9,16 +9,20 @@ import { createDifficulty } from './difficulty.ts'
 import type { Core } from './core.ts'
 import { createGate } from './gate.ts'
 import { createHistory } from './history.ts'
+import { createNotes } from './notes.ts'
+import { createLane } from './prefetch/lane.ts'
 import { createReadPages } from './readPages.ts'
 import { cleanSelection, readingContext } from './passage.ts'
 import { loadPrefs, savePrefs } from './prefs.ts'
 import { createStore } from './store.ts'
 import { emptyAssist, type Prefs, type State } from './types.ts'
 import { createVoiceAnswer } from './voiceAnswer.ts'
-import { createWords } from './words.ts'
+import { createWords, pageKey } from './words.ts'
+
+const RECALL_EVERY_MS = 300_000
 
 export function createController() {
-  const store = createStore<State>({ ...loadPrefs(), unavailable: false, reason: '', checkin: null, revisit: false, asking: false, words: {}, assist: emptyAssist })
+  const store = createStore<State>({ ...loadPrefs(), unavailable: false, reason: '', checkin: null, revisit: false, asking: false, words: {}, recall: null, writing: false, assist: emptyAssist })
   const history = createHistory()
   const core: Core = {
     store,
@@ -30,13 +34,27 @@ export function createController() {
   }
   const checkin = createCheckin(core)
   const words = createWords(core)
-  const readPages = createReadPages()
   const assist = createAssist(core, words)
-  const difficulty = createDifficulty(core)
+  const difficulty = createDifficulty()
+  const notes = createNotes(words)
+  // Everything fetched ahead of the reader. A new feature is one more lane.
+  const lanes = [createLane(core, notes.feature), createLane(core, difficulty.feature)]
+  const readPages = createReadPages(offerRecall)
   const gate = createGate(core, checkin, assist, difficulty)
   const answer = createVoiceAnswer(core, checkin)
 
   let away = false
+  let recalledAt = -Infinity
+
+  /** Leaving a dense page behind: one question to check it landed, now and then. */
+  function offerRecall(docId: string, page: number) {
+    const key = pageKey(docId, page)
+    const question = notes.recallQuestion(key)
+    if (!question || !difficulty.dense(key) || store.get().paused) return
+    if (Date.now() - recalledAt < RECALL_EVERY_MS) return
+    recalledAt = Date.now()
+    store.set({ recall: { docId, page, question } })
+  }
 
   /** Attention is back: drop whatever was on its way, and start the quiet time and the clocks again. */
   function welcomeBack() {
@@ -47,6 +65,7 @@ export function createController() {
 
   function reset() {
     assist.reset()
+    store.set({ recall: null })
     checkin.close()
   }
 
@@ -84,7 +103,14 @@ export function createController() {
     baseline: history.baseline,
     feedback: history.respond,
 
-    notePage: words.note,
+    clearRecall: () => store.set({ recall: null }),
+    setWriting: (writing: boolean) => store.set({ writing }),
+    suggestions(page: number, paragraph: string) {
+      const docId = core.reading.snapshot?.docId
+      return docId ? notes.suggestions(docId, page, paragraph) : []
+    },
+
+    notePage: (page: PageText) => lanes.forEach((lane) => lane.note(page)),
 
     setSnapshot(next: ReaderSnapshot | null) {
       if (next?.docId !== core.reading.snapshot?.docId) reset()
@@ -93,7 +119,6 @@ export function createController() {
         if (revisit !== store.get().revisit) store.set({ revisit })
         // Skimming back over a page would distort the reader's pace.
         if (!revisit) history.note(next)
-        difficulty.note(next)
         if (next.page !== core.reading.snapshot?.page) {
           assist.leavePage(next.page)
           if (store.get().checkin?.phase === 'done') checkin.close()
@@ -130,6 +155,7 @@ export function createController() {
         if (checkin.isActive()) checkin.close()
       }
       setPrefs({ paused })
+      if (!paused) lanes.forEach((lane) => lane.resume())
     },
 
     setMuted(muted: boolean) {

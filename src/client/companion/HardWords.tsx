@@ -31,7 +31,7 @@ export function HardWords({ docId, words }: { docId: string | undefined; words: 
     redrawn.observe(book, { childList: true, subtree: true })
     const close = () => setBubble(null)
     const onClick = (e: MouseEvent) => {
-      if (!getSelection()?.isCollapsed) return close()
+      if (!getSelection()?.isCollapsed || (e.target as Element).closest('.note-card, .mark-tag')) return close()
       for (const { word, range } of marks) {
         const hit = [...range.getClientRects()].find((r) =>
           e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom + 6)

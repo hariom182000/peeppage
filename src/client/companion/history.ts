@@ -1,4 +1,5 @@
 // Sums up one sitting with one book, and carries what is known from earlier ones. Numbers only.
+import { HEAD_AWAY_MS } from '../../shared/attention.ts'
 import type { Baseline, NudgeKind, NudgeResponse, ParagraphRead } from '../../shared/types.ts'
 import type { ReaderSnapshot } from '../contract.ts'
 import { fetchBaseline, sendNudge, sendSession, sendSweeps } from './historyApi.ts'
@@ -49,7 +50,7 @@ function createSitting(docId: string) {
       })
       // Count each episode once, when it starts.
       const nowShut = signals.eyesClosedMs >= 4_000
-      const nowAway = signals.headAwayMs >= 10_000
+      const nowAway = signals.headAwayMs >= HEAD_AWAY_MS
       if (nowShut && !shut) totals.eyesClosed += 1
       if (nowAway && !away) totals.lookedAway += 1
       ;[shut, away] = [nowShut, nowAway]

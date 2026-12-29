@@ -111,9 +111,23 @@ export type SweepSample = { sweeps: number; screenWords: number; dwellMs: number
 
 // POST /api/ai/words {paragraphs} -> {words}: once for each page as it is opened
 export type Word = { term: string; meaning: string }
-export type WordsResponse = { words: Word[] }
+/** Prepared about a page before it is read. `paragraph` counts from 0. */
+export type PageNotes = { words: Word[]; questions: { paragraph: number; text: string }[]; recall: string }
 
 // POST /api/ai/ask AskRequest -> AskResponse     POST /api/ai/ask/hear (audio) -> HearResponse
+/**
+ * Something saved on a paragraph; `box` is where it sits, as fractions of the page. For a question asked,
+ * `question` and `answer`; for a note, the quoted text and what the reader wrote.
+ */
+export type Mark = {
+  id?: number // once saved
+  kind: 'ask' | 'note'
+  page: number
+  box: { left: number; top: number; right: number; bottom: number }
+  question: string
+  answer: string
+}
+
 export type AskTurn = { question: string; answer: string }
 export type AskRequest = ReadingContext & { question: string; history?: AskTurn[]; deeper?: boolean; language?: string; voice: boolean }
 export type AskResponse = { answer: string; quotes: string[]; language: string; audioBase64: string | null; refused?: boolean }

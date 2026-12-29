@@ -1,10 +1,9 @@
-// Rolls a window over the page in view and the next three, once the scroll settles on one.
+// Rolls a window over the page in view and the pages after it, once the scroll settles on one.
 import type { RefObject } from 'react'
-import { announcePage } from '../../roomSlots.ts'
+import { announcePage, PAGES_AHEAD } from '../../roomSlots.ts'
 import type { BlockIndex } from './blockIndex.ts'
 import type { Position } from './pageScroll.ts'
 
-const AHEAD = 3
 const SETTLE_MS = 250 // pages flown past on the way somewhere else are not asked for
 
 export function lookAhead(docId: string, root: HTMLElement, blocks: BlockIndex, position: RefObject<Position>, signal: AbortSignal) {
@@ -14,7 +13,7 @@ export function lookAhead(docId: string, root: HTMLElement, blocks: BlockIndex, 
     const current = position.current.page
     if (current === near) return
     near = current
-    for (let page = current; page <= current + AHEAD; page++) {
+    for (let page = current; page <= current + PAGES_AHEAD; page++) {
       blocks.load(page).then(
         (found) => {
           if (signal.aborted || !found.length) return

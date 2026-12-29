@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import type { AssistResponse, DifficultyResponse, ExplainResponse, WordsResponse } from '../../shared/types.ts'
+import type { AssistResponse, DifficultyResponse, ExplainResponse, PageNotes } from '../../shared/types.ts'
 import type { AppEnv } from '../env.ts'
 import { fail, limitBody, readJson } from '../http.ts'
 import { askRoutes } from './ask-routes.ts'
@@ -11,7 +11,7 @@ import { MAX_JSON_BYTES } from './context.ts'
 import { parseDifficulty, rate } from './difficulty.ts'
 import { explain, parseExplain } from './explain.ts'
 import { UpstreamError } from './sarvam/client.ts'
-import { hardWords } from './words.ts'
+import { pageNotes } from './notes.ts'
 
 export const ai = new Hono<AppEnv>()
 
@@ -43,11 +43,11 @@ ai.post('/explain', limitBody(MAX_JSON_BYTES), async (c) => {
   return c.json<ExplainResponse>(await explain(c.env.SARVAM_API_KEY, request))
 })
 
-ai.post('/words', limitBody(MAX_JSON_BYTES), async (c) => {
+ai.post('/notes', limitBody(MAX_JSON_BYTES), async (c) => {
   const request = parseDifficulty(await readJson(c)) // the same shape: a page's paragraphs
   if (!request) return fail(c, 'invalid request', 400)
-  if (!(await spend(c.env.DB, c.var.userId, 'words'))) return fail(c, LIMIT_REACHED, 429)
-  return c.json<WordsResponse>({ words: await hardWords(c.env.SARVAM_API_KEY, request) })
+  if (!(await spend(c.env.DB, c.var.userId, 'notes'))) return fail(c, LIMIT_REACHED, 429)
+  return c.json<PageNotes>(await pageNotes(c.env.SARVAM_API_KEY, request))
 })
 
 ai.route('/ask', askRoutes)

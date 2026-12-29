@@ -42,7 +42,7 @@ try {
 
   await page.run(`(() => {
     const real = window.fetch
-    const replies = { difficulty: { hard: [] }, words: { words: [{ term: 'reading', meaning: 'Looking at words.' }] },
+    const replies = { difficulty: { hard: [] }, notes: { words: [{ term: 'reading', meaning: 'Looking at words.' }], questions: [{ paragraph: 0, text: 'Why check it?' }], recall: 'What is this page about?' },
       ask: { answer: 'It is about checking.', quotes: ['reading works'], language: 'en-IN', audioBase64: null } }
     window.fetch = (url, options) => {
       const reply = replies[String(url).split('/api/ai/')[1]]
@@ -62,6 +62,7 @@ try {
   await page.until(`!!document.querySelector('.ask-button:not(:disabled)')`)
   await page.click('Ask')
   check('Ask opens the glass card', await page.until(`!!document.querySelector('.ask-form')`))
+  check('a suggested question is offered', await page.until(`document.querySelector('.ask-suggestion')?.textContent === 'Why check it?'`))
   check('the card can be dragged', await page.run(`!!document.querySelector('.ask-head.drag-handle')`))
   check('the mic sits in the question field', await page.run(`!!document.querySelector('.ask-form [aria-label="Ask by voice"]')`))
   check('asking lights the paragraph', await page.until(`!!document.querySelector('.para-light')`))
@@ -76,9 +77,44 @@ try {
   check('a hard word is underlined', await page.until(`CSS.highlights.has('hard-words')`))
   await page.run(`dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`)
   check('Escape closes the card', await page.until(`!document.querySelector('.ask-form') && !document.querySelector('.para-light')`))
-  // The shortest wait is 30s; each try lasts up to 10s.
+  await page.until(`!!document.querySelector('.mark-tag')`)
+  await page.run(`document.querySelector('.mark-tag').click()`)
+  check('a tag on the paragraph brings the question back', await page.until(`!!document.querySelector('.ask-turn') && !!document.querySelector('.ask-answer')`))
+  const outside = () => page.run(`document.querySelector('.reader-scroll').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`)
+  await outside()
+  check('a click outside closes the Ask card', await page.until(`!document.querySelector('.ask-form')`))
+  await page.run(`dispatchEvent(new KeyboardEvent('keydown', { key: 'n' }))`)
+  check('N starts a note on the text in view', await page.until(`!!document.querySelector('.note-card textarea')`))
+  const write = (selector, text, save = true) => page.run(`(() => {
+    const box = document.querySelector('${selector}')
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, '${text}')
+    box.dispatchEvent(new Event('input', { bubbles: true }))
+    if (${save}) setTimeout(() => box.closest('.note-box').querySelector('.btn-primary').click(), 100)
+  })()`)
+  await write('.note-card textarea', 'My own words', false)
+  await outside()
+  check('a click outside closes the note card', await page.until(`!document.querySelector('.note-card')`))
+  await page.run(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'n' }))`)
+  check('and the unsaved words are kept', await page.until(`document.querySelector('.note-card textarea')?.value === 'My own words'`))
+  await write('.note-card textarea', 'My own words')
+  check('saving closes the card', await page.until(`!document.querySelector('.note-card')`))
+  check('and tags the page', await page.until(`document.querySelector('[data-mark=note]')?.textContent === 'Note · 1'`))
+  const reopen = () => page.run(`document.querySelector('[data-mark=note]').click()`)
+  await reopen()
+  check('the tag brings the note back', await page.until(`document.querySelector('.note-card li p')?.textContent === 'My own words'`))
+  await page.run(`document.querySelector('[aria-label="Edit note"]').click()`)
+  await page.until(`!!document.querySelector('.note-card li textarea')`)
+  await write('.note-card li textarea', 'Better words')
+  check('an edit saves and closes', await page.until(`!document.querySelector('.note-card')`))
+  await reopen()
+  await page.until(`document.querySelector('.note-card li p')?.textContent === 'Better words'`)
+  await page.run(`document.querySelector('[aria-label="Delete note"]').click()`)
+  await page.run(`setTimeout(() => document.querySelector('.note-danger').click(), 100)`)
+  check('deleting the last note closes the card', await page.until(`!document.querySelector('.note-card') && !document.querySelector('[data-mark=note]')`))
+  await page.run(`document.activeElement?.blur()`)
+  // The shortest wait is about 40s; each try lasts up to 10s.
   let nudged = false
-  for (let i = 0; i < 4 && !nudged; i++) nudged = await shows('.nudge')
+  for (let i = 0; i < 8 && !nudged; i++) nudged = await shows('.nudge')
   check('a still page gets a nudge', nudged)
   await page.run(`dispatchEvent(new WheelEvent('wheel'))`)
   check('scrolling clears the nudge', await page.until(`!document.querySelector('.nudge')`))

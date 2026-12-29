@@ -2,7 +2,10 @@
 // Derived from the book, so like the PDF it never goes to a server for storage.
 const PREFIX = 'peeppage-page'
 
-const name = (kind: string, key: string) => `${PREFIX}:${key}:${kind}` // key is docId:page
+const name = (kind: string, key: string) => `${PREFIX}:${key}:${kind}`
+
+/** What every page is cached and looked up by. */
+export const pageKey = (docId: string, page: number) => `${docId}:${page}`
 
 export function recall<T>(kind: string, key: string): T | undefined {
   try {

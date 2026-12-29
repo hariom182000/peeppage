@@ -1,4 +1,5 @@
 // What the reader pointed at: a clicked paragraph and highlighted text.
+import { onDropSelection } from '../../roomSlots.ts'
 import type { Locator } from './locator.ts'
 import type { BlockRef } from './tracker.ts'
 
@@ -69,6 +70,11 @@ export function watchFocus(
     },
     { signal },
   )
+  const stopDropping = onDropSelection(() => {
+    selection = null
+    window.getSelection()?.removeAllRanges()
+  })
+  signal.addEventListener('abort', stopDropping)
   document.addEventListener(
     'selectionchange',
     () => {

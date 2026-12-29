@@ -23,3 +23,9 @@
 .eye-dot { position: relative; }
 .eye-dot-on { background: var(--secondary); }
 .eye-dot-on::after { content: ''; position: absolute; top: .25rem; right: .25rem; width: .5rem; height: .5rem; border-radius: 50%; background: var(--primary); }
+.eye-dot-drift, .eye-dot-drift.eye-dot-on { border-color: var(--destructive-text); background: color-mix(in srgb, var(--destructive-text) 14%, var(--card)); color: var(--destructive-text); }
+.eye-dot-drift.eye-dot-on::after { background: var(--destructive-text); animation: breathe 1.4s ease-in-out infinite; }
+.eye-fix { position: absolute; z-index: 30; top: calc(100% + .625rem); right: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; width: 16rem; padding: 1rem; border: 1px solid var(--destructive-text); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); font-size: .875rem; animation: rise .25s ease both; }
+.eye-fix div { display: flex; gap: .5rem; }
+.eye-fix .btn { min-height: 2.25rem; padding: 0 .875rem; font-size: .8125rem; }
+.eye-fix .text-btn { font-size: .75rem; }

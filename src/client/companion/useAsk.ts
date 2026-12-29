@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { refusal, REFUSALS } from '../../shared/guard.ts'
 import { LANGUAGES } from '../../shared/languages.ts'
 import type { AskResponse, AskTurn } from '../../shared/types.ts'
+import { askedAbout, keepAnswer } from '../markStore.ts'
 import type { ReaderSnapshot } from '../contract.ts'
 import { fetchAccount } from '../profile/accountApi.ts'
-import { onOpenAsk, passageAt } from '../roomSlots.ts'
+import { onOpenAsk, onOpenSaved, passageAt, type SavedSpot } from '../roomSlots.ts'
 import { ApiFailure, api } from './api.ts'
 import type { Controller } from './controller.ts'
 import { readingContext } from './passage.ts'
@@ -18,6 +19,7 @@ export function useAsk(snapshot: ReaderSnapshot | null, muted: boolean, controll
   const [pending, setPending] = useState('')
   const answered = useRef(0) // in this card
   const wasSpoken = useRef(false)
+  const book = useRef('')
   const aim = useRef(0) // the latest place the card was dragged to
   const [question, setQuestion] = useState('')
   const [reply, setReply] = useState<(AskResponse & { question: string; deeper: boolean }) | null>(null)
@@ -68,8 +70,30 @@ export function useAsk(snapshot: ReaderSnapshot | null, muted: boolean, controll
     job.current = new AbortController()
     answered.current = 0
     turns.current = []
+    book.current = now.docId
     controller.setAsking(true)
     setAsked({ anchor: { page: now.page, box: now.box }, context: readingContext(now) })
+  }
+
+  /** A tag was tapped: the card comes back with what was asked about that paragraph. */
+  async function reopen({ clientY }: SavedSpot) {
+    const now = latest.current
+    if (!now) return
+    close()
+    job.current = new AbortController()
+    const { signal } = job.current
+    const found = await passageAt(clientY)
+    if (!found || signal.aborted) return
+    const { box, ...context } = found
+    const saved = askedAbout(now.docId, context.page, box)
+    const last = saved.at(-1)
+    if (!last) return
+    book.current = now.docId
+    turns.current = [...saved]
+    answered.current = 1 // a revisit stays until closed
+    controller.setAsking(true)
+    setAsked({ anchor: { page: context.page, box }, context })
+    setReply({ ...last, quotes: [], language: 'en-IN', audioBase64: null, deeper: false })
   }
 
   /** The card was dragged level with another paragraph: ask about that one instead. */
@@ -100,9 +124,11 @@ export function useAsk(snapshot: ReaderSnapshot | null, muted: boolean, controll
     }
     addEventListener('keydown', onKey)
     const stopListening = onOpenAsk(open)
+    const stopReopening = onOpenSaved((spot) => void reopen(spot))
     return () => {
       removeEventListener('keydown', onKey)
       stopListening()
+      stopReopening()
       close()
     }
   }, [])
@@ -137,6 +163,7 @@ export function useAsk(snapshot: ReaderSnapshot | null, muted: boolean, controll
       if (signal.aborted) return
       const sound = next.audioBase64 ? audioClip(next.audioBase64) : onDevice ? deviceClip(next.answer) : null
       turns.current.push({ question: text, answer: next.answer })
+      if (!next.refused) keepAnswer(book.current, asked.context.page, asked.anchor.box, { question: text, answer: next.answer })
       setPending('')
       setReply({ ...next, question: text, deeper })
       setClip(sound)
@@ -180,7 +207,11 @@ export function useAsk(snapshot: ReaderSnapshot | null, muted: boolean, controll
     }
   }
 
+  // Offered only to open a conversation.
+  const suggested = asked && !turns.current.length && !busy && !reply ? controller.suggestions(asked.context.page, asked.context.activeBlock) : []
+
   return {
+    suggested,
     cancelRecording: () => {
       take.current.abort()
       setRecording(false)

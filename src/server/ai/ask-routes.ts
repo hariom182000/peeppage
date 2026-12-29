@@ -24,9 +24,12 @@ askRoutes.post('/', limitBody(MAX_JSON_BYTES), async (c) => {
   if (refused) return c.json<AskResponse>({ answer: text, quotes, language: 'en-IN', audioBase64: null, refused })
 
   // Another language costs far more; when that allowance is gone the English answer still arrives.
-  const translated = Boolean(request.language && request.language !== 'en-IN') && (await may('explain'))
+  const wanted = Boolean(request.language && request.language !== 'en-IN') && (await may('explain'))
+  // If translating fails the answer still arrives, in English.
+  const inTheirs = wanted ? await translate(key, text, request.language!).catch(() => null) : null
+  const translated = inTheirs !== null
   const language = translated ? request.language! : 'en-IN'
-  const reply = translated ? await translate(key, text, language) : text
+  const reply = inTheirs ?? text
   const speakIt = request.voice && SPOKEN.includes(language) && (translated || (await may('voice')))
   const audioBase64 = speakIt ? await speak(key, reply, language).catch(() => null) : null
   return c.json<AskResponse>({ answer: reply, quotes, language, audioBase64 })

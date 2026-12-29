@@ -37,7 +37,8 @@ export function useGazeHealth({ status, gaze }: Camera) {
     }
   }, [status, gaze])
 
-  return { seen, drifted: drifted && !dismissed, dismiss: () => setDismissed(true) }
+  // `asking`: the offer to fix it is open. Waved away, the eye stays red and can be asked again.
+  return { seen, drifted, asking: drifted && !dismissed, toggle: () => setDismissed((was) => !was) }
 }
 
 export type GazeHealth = ReturnType<typeof useGazeHealth>

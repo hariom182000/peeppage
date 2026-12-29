@@ -8,6 +8,7 @@ type ChatOptions = {
   maxTokens: number
   temperature: number
   reasoningEffort?: 'low'
+  frequencyPenalty?: number
   schema?: { name: string; schema: object }
 }
 
@@ -21,6 +22,7 @@ export async function chat(key: string, o: ChatOptions): Promise<string> {
     max_tokens: o.maxTokens,
     temperature: o.temperature,
     ...(o.reasoningEffort && { reasoning_effort: o.reasoningEffort }),
+    ...(o.frequencyPenalty && { frequency_penalty: o.frequencyPenalty }),
     ...(o.schema && { response_format: { type: 'json_schema', json_schema: { ...o.schema, strict: true } } }),
   }
   const { choices } = record(await call('/v2/chat/completions', key, body, 30_000))

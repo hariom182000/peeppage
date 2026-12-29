@@ -4,17 +4,18 @@ import { Icon } from '../../ui/icons.tsx'
 import { ThemeToggle } from '../../ui/ThemeToggle.tsx'
 import { EyeToggle } from '../gaze/EyeToggle.tsx'
 import type { Camera } from '../gaze/useCamera.ts'
+import type { GazeHealth } from '../gaze/useGazeHealth.ts'
 
 type Props = {
   title: string | undefined
   navRef: Ref<HTMLDivElement> // slot the open book fills with its page indicator
   zoomRef: Ref<HTMLDivElement> // and with its zoom buttons
   camera: Camera
-  seen: boolean
+  health: GazeHealth
   onBack: () => void
 }
 
-export function RoomHeader({ title, navRef, zoomRef, camera, seen, onBack }: Props) {
+export function RoomHeader({ title, navRef, zoomRef, camera, health, onBack }: Props) {
   return (
     <header className="room-header">
       <div className="room-title">
@@ -27,7 +28,7 @@ export function RoomHeader({ title, navRef, zoomRef, camera, seen, onBack }: Pro
       <div className="room-nav" ref={navRef} />
       <div className="room-tools">
         <div className="room-zoom" ref={zoomRef} />
-        <EyeToggle camera={camera} seen={seen} />
+        <EyeToggle camera={camera} health={health} />
         <ThemeToggle />
       </div>
     </header>

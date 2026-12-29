@@ -6,7 +6,7 @@ import { log } from '../log.ts'
 export const LIMITS = {
   explain: { perMinute: 2, perDay: 3, everyonePerDay: 20 }, // 2 to 3.5 credits: translated and spoken
   voice: { perMinute: 4, perDay: 6, everyonePerDay: 40 }, // 0.4 to 1.2: a question or answer spoken
-  words: { perMinute: 20, perDay: 150, everyonePerDay: 400 }, // 0.02: a page's hard words, loaded ahead
+  notes: { perMinute: 20, perDay: 150, everyonePerDay: 400 }, // 0.03: a page's words and questions, loaded ahead
   listen: { perMinute: 4, perDay: 8, everyonePerDay: 60 }, // 0.15: an answer heard
   ask: { perMinute: 3, perDay: 10, everyonePerDay: 60 }, // 0.2: the reader's own question
   text: { perMinute: 10, perDay: 20, everyonePerDay: 100 }, // 0.1: writing
@@ -31,7 +31,11 @@ export async function spend(db: Env['DB'], userId: string, kind: Kind): Promise<
          ON CONFLICT (scope, period) DO UPDATE SET calls = calls + 1 WHERE calls < ? RETURNING calls`,
       )
       .bind(`${who}:${kind}`, period, cap)
-      .first()
+      .first<{ calls: number }>()
+    // The first call of the day for everyone is a cheap moment to drop counts that can no longer matter.
+    if (who === 'everyone' && counted?.calls === 1) {
+      await db.prepare('DELETE FROM ai_usage WHERE period < ?').bind(now.slice(0, 10)).run()
+    }
     if (!counted) {
       log('budget', { refused: true, kind, limit })
       return false

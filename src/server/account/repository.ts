@@ -60,6 +60,7 @@ export const deleteAccount = (db: Env['DB'], userId: string) =>
     [
       'DELETE FROM stories WHERE user_id = ?',
       'DELETE FROM books WHERE user_id = ?',
+      'DELETE FROM marks WHERE user_id = ?',
       'DELETE FROM sessions WHERE user_id = ?',
       'DELETE FROM profiles WHERE user_id = ?',
       'DELETE FROM preferences WHERE user_id = ?',

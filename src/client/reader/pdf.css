@@ -6,10 +6,13 @@
 .reader-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable; padding: 1rem 1.25rem 3rem; }
 .reader-page { position: relative; margin: 0 auto 1rem; background: var(--page); box-shadow: 0 0 0 1px var(--border), var(--shadow); }
 .read-tick { position: absolute; z-index: 1; top: .625rem; right: .625rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: color-mix(in srgb, var(--tertiary) 55%, var(--card)); color: #5a3d0c; font-size: .8125rem; font-weight: 700; }
+.mark-tag { position: absolute; z-index: 2; padding: .25rem .625rem; border: 1px solid color-mix(in srgb, var(--tertiary) 70%, transparent); border-radius: 2rem; background: color-mix(in srgb, var(--tertiary) 25%, var(--card)); color: inherit; font: 600 .75rem var(--font-sans); white-space: nowrap; cursor: pointer; }
+.mark-tag:hover { background: color-mix(in srgb, var(--tertiary) 55%, var(--card)); }
 .reader-page canvas { display: block; width: 100%; height: 100%; filter: var(--page-filter); }
 .reader-page > div:first-child { position: absolute; inset: 0; }
 
 /* Minimal version of pdf.js's text layer styles: invisible, selectable text over the canvas. */
+.read-tick, .mark-tag, .dense-mark { user-select: none; }
 .reader-page .textLayer { position: absolute; inset: 0; overflow: clip; line-height: 1; text-align: initial; transform-origin: 0 0; forced-color-adjust: none; text-size-adjust: none;
   --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size)); }
 .reader-page .textLayer :is(span, br) { position: absolute; color: transparent; white-space: pre; cursor: text; transform-origin: 0 0; }
@@ -18,6 +21,10 @@
   font-size: calc(var(--text-scale-factor) * var(--font-height));
   transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv)); }
 .reader-page .textLayer .markedContent { display: contents; }
+.reader-page .textLayer > :not(.markedContent), .reader-page .textLayer .markedContent span:not(.markedContent) { z-index: 1; }
+.reader-page .textLayer br::selection { background: transparent; }
+.reader-page .textLayer .endOfContent { position: absolute; z-index: 0; inset: 100% 0 0; cursor: default; user-select: none; }
+.reader-page .textLayer.selecting .endOfContent { top: 0; }
 .reader-page .textLayer ::selection { background: color-mix(in srgb, var(--primary) 35%, transparent); }
 
 .add-again { align-items: center; margin-block: max(3rem, 16vh); }

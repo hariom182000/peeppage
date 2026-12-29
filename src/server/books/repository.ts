@@ -47,5 +47,5 @@ export const saveBook = (db: Env['DB'], userId: string, docId: string, book: Boo
     )
     .first<BookProgress>()
 
-export const deleteBook = (db: Env['DB'], userId: string, docId: string) =>
-  db.prepare('DELETE FROM books WHERE user_id = ? AND doc_id = ?').bind(userId, docId).run()
+export const deletingBook = (db: Env['DB'], userId: string, docId: string) =>
+  db.prepare('DELETE FROM books WHERE user_id = ? AND doc_id = ?').bind(userId, docId)

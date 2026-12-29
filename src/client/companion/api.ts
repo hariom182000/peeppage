@@ -1,7 +1,7 @@
 // Calls to /api/ai/*. Every call has a timeout so a hung request can't stall the companion.
 import type {
   AssistRequest, AssistResponse, CheckinAnswerMeta, CheckinAnswerResponse, ExplainRequest, ExplainResponse,
-  AskRequest, AskResponse, DifficultyRequest, DifficultyResponse, HearResponse, WordsResponse, QuestionRequest, QuestionResponse,
+  AskRequest, AskResponse, DifficultyRequest, DifficultyResponse, HearResponse, PageNotes, QuestionRequest, QuestionResponse,
 } from '../../shared/types.ts'
 
 export class ApiFailure extends Error {
@@ -38,7 +38,7 @@ export const api = {
     form.append('context', JSON.stringify(meta))
     return post<CheckinAnswerResponse>('checkin/answer', form, signal, 60_000)
   },
-  words: (body: DifficultyRequest) => post<WordsResponse>('words', body, new AbortController().signal, 45_000),
+  notes: (body: DifficultyRequest) => post<PageNotes>('notes', body, new AbortController().signal, 45_000),
   ask: (body: AskRequest, signal: AbortSignal) => post<AskResponse>('ask', body, signal, 60_000),
   hear(audio: Blob, signal: AbortSignal) {
     const form = new FormData()

@@ -58,6 +58,7 @@ const statements = [
     rereads INTEGER NOT NULL,
     PRIMARY KEY (user_id, session_id, page, block)
   )`,
+  `CREATE INDEX IF NOT EXISTS paragraph_reads_book ON paragraph_reads(user_id, doc_id)`,
   `CREATE TABLE IF NOT EXISTS nudges (
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     session_id TEXT NOT NULL,
@@ -73,6 +74,7 @@ const statements = [
     expires_at INTEGER NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id)`,
+  `CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at)`,
   `CREATE TABLE IF NOT EXISTS books (
     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     doc_id TEXT NOT NULL,
@@ -85,6 +87,19 @@ const statements = [
     updated_at INTEGER NOT NULL,
     PRIMARY KEY (user_id, doc_id)
   )`,
+  // What a reader saved on a paragraph. 'ask': asked is the question, body the answer. Room for 'note'.
+  `CREATE TABLE IF NOT EXISTS marks (
+    id INTEGER PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    doc_id TEXT NOT NULL,
+    page INTEGER NOT NULL,
+    box TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    asked TEXT NOT NULL,
+    body TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS marks_book ON marks(user_id, doc_id)`,
   // status is 'pending' until someone approves it by hand (see README).
   `CREATE TABLE IF NOT EXISTS stories (
     id TEXT PRIMARY KEY,
@@ -96,6 +111,8 @@ const statements = [
     created_at INTEGER NOT NULL
   )`,
   `CREATE UNIQUE INDEX IF NOT EXISTS stories_one_pending ON stories(user_id) WHERE status = 'pending'`,
+  `CREATE INDEX IF NOT EXISTS stories_shown ON stories(status, created_at)`,
+  `CREATE INDEX IF NOT EXISTS stories_owner ON stories(user_id, created_at)`,
 ]
 
 const ready = new WeakSet<Env['DB']>()

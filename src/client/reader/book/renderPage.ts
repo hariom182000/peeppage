@@ -1,4 +1,5 @@
 import { TextLayer, type PdfDoc } from '../pdf/pdf.ts'
+import { smoothSelection } from './smoothSelection.ts'
 
 /** Draws a page's canvas and text layer into the hosts; the returned function cancels and removes them. */
 export function renderPage(
@@ -10,6 +11,7 @@ export function renderPage(
 ) {
   let cancelled = false
   let cancel = () => {}
+  let forget = () => {}
   const canvas = document.createElement('canvas')
   const text = document.createElement('div')
   text.className = 'textLayer'
@@ -31,6 +33,7 @@ export function renderPage(
     if (cancelled) return
     cancel = () => layer.cancel()
     await layer.render()
+    if (!cancelled) forget = smoothSelection(text)
   }
   render().catch((error) => {
     if (!cancelled) console.warn(`page ${number} failed to render`, error)
@@ -39,6 +42,7 @@ export function renderPage(
   return () => {
     cancelled = true
     cancel()
+    forget()
     canvas.width = canvas.height = 0 // release bitmap memory
     canvas.remove()
     text.remove()

@@ -18,7 +18,11 @@ Read this before changing any screen. `pnpm run check` guards the ones marked (t
 - The footer stays small. FAQ and stories are home page sections.
 - A shelf book always opens the reading page, never a file picker (tested).
 - Sample reviews are always labelled as samples.
-- Sample books open in one tap, need an account, and call the model only when the reader asks (tested).
+- Sample books open in one tap and need an account. Their page notes are built in, so reading one costs nothing
+  until the reader asks or a check-in starts.
+- Notes sit in the page's left margin, questions asked in its right. Nothing interrupts someone writing a note.
+- The note and Ask cards close on an outside click or Escape; unsaved words are kept. Saving a note closes its card.
+- A drifted calibration turns the eye button red and offers the fix beside it; it never pushes the page down.
 - The camera is never started before the reader has agreed (tested).
 - The same voice prompt is not spoken unasked again for ten minutes, and two never play at once.
 - The reading page keeps the shelf and margin beside the book; each can be hidden, and both stay uncluttered.

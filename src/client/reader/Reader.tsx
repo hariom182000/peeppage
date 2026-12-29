@@ -58,7 +58,7 @@ export function Reader(props: Props) {
         navRef={setNav}
         zoomRef={setZoomSlot}
         camera={camera}
-        seen={health.seen}
+        health={health}
         onBack={onBack}
       />
       <RoomShelf
@@ -75,7 +75,7 @@ export function Reader(props: Props) {
         onFiles={add}
       />
       <main className="room-main" onPointerDown={dismiss}>
-        <EyeNotice camera={camera} health={health} />
+        <EyeNotice camera={camera} />
         <BookView key={bookKey} bookKey={bookKey} nav={nav} gaze={camera.gaze} onSnapshot={publish} />
       </main>
       <SidePanel open={open.margin} companion={companion} camera={camera} onClose={() => set('margin', false)} />

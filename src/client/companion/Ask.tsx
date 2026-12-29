@@ -2,6 +2,7 @@
 import { createPortal } from 'react-dom'
 import type { ReaderSnapshot } from '../contract.ts'
 import { Icon } from '../ui/icons.tsx'
+import { useClickOutside } from '../ui/useClickOutside.ts'
 import type { Controller } from './controller.ts'
 import { Glass } from './Glass.tsx'
 import { Listening } from './Listening.tsx'
@@ -12,6 +13,7 @@ type Props = { snapshot: ReaderSnapshot | null; muted: boolean; controller: Cont
 
 export function Ask({ snapshot, muted, controller }: Props) {
   const ask = useAsk(snapshot, muted, controller)
+  useClickOutside('.nudge, .listening', ask.anchor ? ask.close : null)
 
   if (!ask.anchor) {
     return createPortal(
@@ -49,6 +51,13 @@ export function Ask({ snapshot, muted, controller }: Props) {
               <div className="ask-wait" role="status" aria-label="Thinking"><span /><span /><span /></div>
             </div>
           )}
+        </div>
+      )}
+      {ask.suggested.length > 0 && (
+        <div className="ask-suggested">
+          {ask.suggested.map((text) => (
+            <button key={text} className="ask-suggestion" onClick={() => void ask.send(text)}>{text}</button>
+          ))}
         </div>
       )}
       {notice && <p className="companion-error">{notice}</p>}

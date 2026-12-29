@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { LANGUAGES } from '../../shared/languages.ts'
 import type { ReaderSnapshot } from '../contract.ts'
 import { fetchAccount } from '../profile/accountApi.ts'
+import { dropSelection } from '../roomSlots.ts'
 import { api } from './api.ts'
 import { cleanSelection, readingContext } from './passage.ts'
 import { audioClip, deviceClip, silence, type Clip } from './voice.ts'
@@ -39,8 +40,11 @@ export function NativeExplain({ snapshot, muted }: { snapshot: ReaderSnapshot | 
       if (turn !== asked.current) return
       const clip = reply.audioBase64 ? audioClip(reply.audioBase64) : (deviceClip(reply.text, code) ?? undefined)
       setAnswer({ busy: false, text: reply.text, clip })
+      // Once it has been said, or shown when nothing will be said, the selection has done its job.
+      const done = () => selection && dropSelection()
       // A browser may refuse to start sound this long after the click; "Hear it again" still works.
-      if (clip && !muted) clip.play().catch(() => {})
+      if (clip && !muted) clip.play(done).catch(done)
+      else done()
     } catch {
       setAnswer({ busy: false, text: "Couldn't explain that just now. Try again." })
     }
@@ -65,7 +69,10 @@ export function NativeExplain({ snapshot, muted }: { snapshot: ReaderSnapshot | 
           {answer.clip && (
             <div className="companion-actions">
               <button onClick={() => void answer.clip!.play().catch(() => {})}>Hear it again</button>
-              <button onClick={silence}>Stop</button>
+              <button onClick={() => {
+                silence()
+                dropSelection()
+              }}>Stop</button>
             </div>
           )}
         </article>

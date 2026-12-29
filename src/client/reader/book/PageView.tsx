@@ -1,11 +1,12 @@
 import { memo, useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { PdfDoc } from '../pdf/pdf.ts'
+import { MarkTags } from './MarkTags.tsx'
 import { renderPage } from './renderPage.ts'
 
-type Props = { doc: PdfDoc; number: number; width: number; height: number; scale: number; read: boolean }
+type Props = { doc: PdfDoc; number: number; width: number; height: number; scale: number; read: boolean; minutes: number; docId: string }
 
 /** A page placeholder that renders its canvas and text layer only while near the viewport. */
-export const PageView = memo(function PageView({ doc, number, width, height, scale, read }: Props) {
+export const PageView = memo(function PageView({ doc, number, width, height, scale, read, minutes, docId }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const canvasHost = useRef<HTMLDivElement>(null)
   const textHost = useRef<HTMLDivElement>(null)
@@ -35,7 +36,9 @@ export const PageView = memo(function PageView({ doc, number, width, height, sca
     <div ref={root} className="reader-page" data-page={number} style={style as CSSProperties}>
       <div ref={canvasHost} />
       <div ref={textHost} />
+      <MarkTags docId={docId} page={number} />
       {read && <span className="read-tick" role="img" aria-label="Read" title="You've read this page">✓</span>}
+      {!read && minutes > 0 && <span className="dense-mark">Dense page · about {minutes} min</span>}
     </div>
   )
 })
