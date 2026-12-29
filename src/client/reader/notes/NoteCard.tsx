@@ -6,19 +6,20 @@ import { addNote, notesAt } from '../../markStore.ts'
 import { dropSelection } from '../../roomSlots.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { useClickOutside } from '../../ui/useClickOutside.ts'
-import { hasDraft, NoteBox } from '../../ui/NoteBox.tsx'
+import { NoteBox } from '../../ui/NoteBox.tsx'
 import { NoteItem } from './NoteItem.tsx'
 import { useBesideParagraph } from './useBesideParagraph.ts'
 import './notes.css'
 
-/** `quote` is there when a new note is being started. */
+/** `quote` is there when the reader set out to write, not just to read. */
 export type OpenNotes = { page: number; box: Box; quote?: string }
 
 export function NoteCard({ docId, open, onClose }: { docId: string; open: OpenNotes; onClose: () => void }) {
   const { card, at } = useBesideParagraph(open)
   const notes = notesAt(docId, open.page, open.box)
   const draft = `${docId}:${open.page}:${open.box.top}`
-  const [adding, setAdding] = useState(open.quote !== undefined || hasDraft(draft))
+  // One note to a paragraph: where there is one already, asking for a note edits it.
+  const [adding] = useState(notes.length === 0)
   useClickOutside('.note-card', onClose)
   const quote = open.quote ?? notes[0]?.question ?? ''
 
@@ -34,17 +35,17 @@ export function NoteCard({ docId, open, onClose }: { docId: string; open: OpenNo
         {quote && <q>{quote}</q>}
         {notes.length > 0 && (
           <ul>
-            {notes.map((note) => (
-              <NoteItem key={note.id} docId={docId} note={note} onSaved={onClose} onLast={notes.length === 1 && !adding ? onClose : undefined} />
+            {notes.map((note, i) => (
+              <NoteItem key={note.id} docId={docId} note={note} editing={i === 0 && open.quote !== undefined} onSaved={onClose} onLast={notes.length === 1 ? onClose : undefined} />
             ))}
           </ul>
         )}
       </div>
-      {adding ? (
+      {adding && (
         <NoteBox
           label="What do you make of this?"
           draft={draft}
-          onCancel={() => (notes.length ? setAdding(false) : onClose())}
+          onCancel={onClose}
           onSave={async (text) => {
             if (!(await addNote(docId, open.page, open.box, quote, text))) return false
             dropSelection()
@@ -52,8 +53,6 @@ export function NoteCard({ docId, open, onClose }: { docId: string; open: OpenNo
             return true
           }}
         />
-      ) : (
-        <button className="note-add" onClick={() => setAdding(true)}>+ Add a note</button>
       )}
     </div>,
     document.body,

@@ -4,11 +4,11 @@ import { editNote, removeNote } from '../../markStore.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { hasDraft, NoteBox } from '../../ui/NoteBox.tsx'
 
-type Props = { docId: string; note: Mark; onSaved: () => void; onLast?: () => void }
+type Props = { docId: string; note: Mark; editing: boolean; onSaved: () => void; onLast?: () => void }
 
-export function NoteItem({ docId, note, onSaved, onLast }: Props) {
+export function NoteItem({ docId, note, editing, onSaved, onLast }: Props) {
   const draft = `note:${note.id}`
-  const [mode, setMode] = useState<'read' | 'edit' | 'delete'>(hasDraft(draft) ? 'edit' : 'read')
+  const [mode, setMode] = useState<'read' | 'edit' | 'delete'>(editing || hasDraft(draft) ? 'edit' : 'read')
   const [whole, setWhole] = useState(false)
   const [long, setLong] = useState(false)
   const text = useRef<HTMLParagraphElement>(null)

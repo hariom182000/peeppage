@@ -19,6 +19,4 @@
 .note-confirm { justify-content: flex-end; font-size: .75rem; }
 .note-confirm span { margin-right: auto; }
 .note-danger { color: var(--destructive-text); }
-.note-add { flex: none; padding: .5rem; border: 1px dashed var(--input); border-radius: .75rem; background: none; color: var(--muted-foreground); font-size: .8125rem; font-weight: 700; cursor: pointer; }
-.note-add:hover { border-color: var(--primary); color: var(--primary-text); }
 .note-start { position: fixed; z-index: 15; padding: .25rem .625rem; border: 1px solid var(--primary); border-radius: 2rem; background: var(--card); color: var(--primary-text); box-shadow: var(--shadow); font: 700 .75rem var(--font-sans); cursor: pointer; }
